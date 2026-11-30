@@ -79,8 +79,11 @@ export default function CollapsibleMainSidebar({
           isCollapsed ? "w-16" : "w-64"
         )}
       >
-        {/* Header */}
-        <div className="flex h-16 items-center justify-between px-4 border-b border-gray-200">
+        {/* Header. Collapsed rail is only 4rem wide, so the mark and the toggle stack instead of sitting side by side and spilling into the page. */}
+        <div className={cn(
+          "border-b border-gray-200",
+          isCollapsed ? "flex h-16 flex-col items-center justify-center gap-0.5" : "flex h-16 items-center justify-between px-4"
+        )}>
           {!isCollapsed && (
             <div className="flex items-center space-x-3">
               <div className="h-12 w-12 relative">
@@ -95,25 +98,22 @@ export default function CollapsibleMainSidebar({
               <span className="font-bold text-saywhat-orange text-xl">SIRTIS</span>
             </div>
           )}
-          
+
           {isCollapsed && (
-            <div className="h-10 w-10 relative mx-auto">
+            <div className="relative h-7 w-7">
               <Image
                 src="/assets/saywhat-logo.png"
                 alt="SAYWHAT Logo"
-                width={40}
-                height={40}
+                width={28}
+                height={28}
                 className="rounded object-contain"
               />
             </div>
           )}
-          
+
           <button
             onClick={handleToggle}
-            className={cn(
-              "h-8 w-8 rounded-lg border border-gray-200 bg-white flex items-center justify-center hover:bg-gray-50 transition-colors",
-              isCollapsed && "mt-2"
-            )}
+            className="flex h-7 w-7 items-center justify-center rounded-lg border border-gray-200 bg-white transition-colors hover:bg-gray-50"
             aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {isCollapsed ? (

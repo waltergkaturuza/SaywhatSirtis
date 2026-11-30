@@ -124,7 +124,7 @@ export default function CaseViewPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-[1fr_3fr_1fr] gap-3 items-start">
+      <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <div className="space-y-3">
             {/* Case Information */}
             <div className="bg-white rounded-lg shadow p-3">
@@ -191,23 +191,23 @@ export default function CaseViewPage() {
             <div className="space-y-3">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                <p className="text-sm text-gray-900 bg-gray-50 p-2 rounded-md whitespace-pre-wrap">{caseData.description}</p>
+                <p className="whitespace-pre-wrap break-words text-sm text-gray-900 bg-gray-50 p-2 rounded-md">{caseData.description}</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Actions Taken</label>
-                <p className="text-sm text-gray-900 bg-gray-50 p-2 rounded-md whitespace-pre-wrap">{caseData.actionsTaken}</p>
+                <p className="whitespace-pre-wrap break-words text-sm text-gray-900 bg-gray-50 p-2 rounded-md">{caseData.actionsTaken}</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Next Action Required</label>
-                <p className="text-sm text-gray-900 bg-gray-50 p-2 rounded-md whitespace-pre-wrap">{caseData.nextAction}</p>
+                <p className="whitespace-pre-wrap break-words text-sm text-gray-900 bg-gray-50 p-2 rounded-md">{caseData.nextAction}</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Referrals</label>
-                <p className="text-sm text-gray-900 bg-gray-50 p-2 rounded-md whitespace-pre-wrap">{caseData.referrals}</p>
+                <p className="whitespace-pre-wrap break-words text-sm text-gray-900 bg-gray-50 p-2 rounded-md">{caseData.referrals}</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Notes</label>
-                <p className="text-sm text-gray-900 bg-gray-50 p-2 rounded-md whitespace-pre-wrap">{caseData.notes}</p>
+                <p className="whitespace-pre-wrap break-words text-sm text-gray-900 bg-gray-50 p-2 rounded-md">{caseData.notes}</p>
               </div>
             </div>
           </div>
@@ -232,9 +232,9 @@ export default function CaseViewPage() {
                     <span className="font-medium">{new Date(caseData.closedDate).toLocaleDateString()}</span>
                   </div>
                 )}
-                <div className="flex justify-between">
+                <div>
                   <span className="text-gray-600">Call Purpose:</span>
-                  <span className="font-medium">{caseData.callPurpose}</span>
+                  <p className="mt-1 whitespace-pre-wrap break-words font-medium">{caseData.callPurpose}</p>
                 </div>
               </div>
             </div>

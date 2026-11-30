@@ -105,7 +105,7 @@ export default function CaseHistory({ caseId }: { caseId: string }) {
                 {changeList.length > 0 && (
                   <ul className="mt-3 space-y-2">
                     {changeList.map((change, index) => (
-                      <li key={`${entry.id}-${change.fieldLabel || index}`} className="text-sm text-gray-700">
+                      <li key={`${entry.id}-${change.fieldLabel || index}`} className="whitespace-pre-wrap break-words text-sm text-gray-700">
                         <span className="font-medium">{change.fieldLabel || 'Field'}:</span>{' '}
                         <span className="text-gray-500">{change.from || '—'}</span>
                         <span className="mx-1 text-gray-400">→</span>
