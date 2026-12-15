@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { validatePerformanceAppraisal, formatValidationErrors } from '@/lib/validations/performance-validations';
-import { activityProgress, canViewAllPerformance } from '@/lib/hr/performance-access';
+import { activityProgress, canViewAllPerformance, parsePlanDate } from '@/lib/hr/performance-access';
 
 export async function GET(request: NextRequest) {
   try {
@@ -325,6 +325,23 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: 'Appraisal not found' }, { status: 404 });
         }
 
+        const isHR = canViewAllPerformance(
+          { roles: session.user.roles },
+          { user: { roles: session.user.roles, permissions: session.user.permissions } }
+        )
+        const actorEmployee = await prisma.employees.findFirst({
+          where: { email: session.user.email || '' },
+          select: { id: true }
+        })
+        const isOwner = Boolean(actorEmployee) && actorEmployee?.id === existingAppraisal.employeeId
+        if (existingAppraisal.status !== 'draft' && (!isHR || isOwner)) {
+          return NextResponse.json(
+            { error: 'This appraisal has been submitted and is locked. An administrator can open it for editing.' },
+            { status: 403 }
+          )
+        }
+        const preserveStatus = Boolean(body.preserveStatus) && isHR && !isOwner && existingAppraisal.status !== 'draft'
+
         // Get employee database ID
         const employeeRecord = await prisma.employees.findUnique({
           where: { email: employee?.email || existingAppraisal.employees?.email },
@@ -426,7 +443,7 @@ export async function POST(request: NextRequest) {
 
         // Prepare update data - ensure all fields are properly saved
         const updateData: any = {
-          status: status || existingAppraisal.status,
+          status: preserveStatus ? existingAppraisal.status : (status || existingAppraisal.status),
           updatedAt: new Date()
         };
 
@@ -493,8 +510,8 @@ export async function POST(request: NextRequest) {
               await prisma.performance_plans.update({
                 where: { id: plan.id },
                 data: {
-                  reviewStartDate: employee.reviewPeriod.startDate ? new Date(employee.reviewPeriod.startDate) : plan.reviewStartDate,
-                  reviewEndDate: employee.reviewPeriod.endDate ? new Date(employee.reviewPeriod.endDate) : plan.reviewEndDate,
+                  reviewStartDate: employee.reviewPeriod.startDate ? (parsePlanDate(employee.reviewPeriod.startDate) || plan.reviewStartDate) : plan.reviewStartDate,
+                  reviewEndDate: employee.reviewPeriod.endDate ? (parsePlanDate(employee.reviewPeriod.endDate) || plan.reviewEndDate) : plan.reviewEndDate,
                   updatedAt: new Date()
                 }
               });
@@ -751,8 +768,8 @@ export async function POST(request: NextRequest) {
             await prisma.performance_plans.update({
               where: { id: plan.id },
               data: {
-                reviewStartDate: employee.reviewPeriod.startDate ? new Date(employee.reviewPeriod.startDate) : plan.reviewStartDate,
-                reviewEndDate: employee.reviewPeriod.endDate ? new Date(employee.reviewPeriod.endDate) : plan.reviewEndDate,
+                reviewStartDate: employee.reviewPeriod.startDate ? (parsePlanDate(employee.reviewPeriod.startDate) || plan.reviewStartDate) : plan.reviewStartDate,
+                reviewEndDate: employee.reviewPeriod.endDate ? (parsePlanDate(employee.reviewPeriod.endDate) || plan.reviewEndDate) : plan.reviewEndDate,
                 updatedAt: new Date()
               }
             });
@@ -871,8 +888,8 @@ export async function POST(request: NextRequest) {
           await prisma.performance_plans.update({
             where: { id: performancePlan.id },
             data: {
-              reviewStartDate: employee.reviewPeriod.startDate ? new Date(employee.reviewPeriod.startDate) : performancePlan.reviewStartDate,
-              reviewEndDate: employee.reviewPeriod.endDate ? new Date(employee.reviewPeriod.endDate) : performancePlan.reviewEndDate,
+              reviewStartDate: employee.reviewPeriod.startDate ? (parsePlanDate(employee.reviewPeriod.startDate) || performancePlan.reviewStartDate) : performancePlan.reviewStartDate,
+              reviewEndDate: employee.reviewPeriod.endDate ? (parsePlanDate(employee.reviewPeriod.endDate) || performancePlan.reviewEndDate) : performancePlan.reviewEndDate,
               updatedAt: new Date()
             }
           });

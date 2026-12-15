@@ -1,5 +1,5 @@
 "use client"
-import { formatDisplayDate, formatDisplayDateTime } from '@/lib/display-date'
+import { formatDisplayDateTime, formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect, useRef } from "react"
@@ -130,6 +130,7 @@ export default function ViewAppraisalPage() {
   const [isSavingRatings, setIsSavingRatings] = useState(false)
   const [performancePlan, setPerformancePlan] = useState<any>(null)
   const [isEmployee, setIsEmployee] = useState(false)
+  const [canManageAppraisal, setCanManageAppraisal] = useState(false)
 
   // Export appraisal to PDF
   const handleExportPDF = async () => {
@@ -363,6 +364,7 @@ export default function ViewAppraisalPage() {
                 const userEmployee = await userEmployeeResponse.json()
                 const isEmployeeOwner = userEmployee?.id === normalizedData.employeeId
                 setIsEmployee(isEmployeeOwner)
+                setCanManageAppraisal(Boolean((isHR || hasHRPermission) && !isEmployeeOwner))
               }
             } catch (err) {
               console.error('Error checking employee ownership:', err)
@@ -1167,6 +1169,49 @@ export default function ViewAppraisalPage() {
                 <ArrowDownTrayIcon className={`h-4 w-4 mr-2 ${exportingPDF ? 'animate-spin' : ''}`} />
                 {exportingPDF ? 'Exporting...' : 'Export PDF'}
               </button>
+              {canManageAppraisal && appraisal.status !== 'draft' && (
+                <>
+                  <Link
+                    href={`/hr/performance/appraisals/create?appraisalId=${appraisal.id}&edit=true`}
+                    className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                  >
+                    <PencilIcon className="h-4 w-4 mr-2" />
+                    Edit appraisal
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={submittingWorkflow}
+                    onClick={async () => {
+                      setSubmittingWorkflow(true)
+                      try {
+                        const response = await fetch(`/api/hr/performance/appraisals/${appraisal.id}/workflow`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            action: 'reopen',
+                            role: 'supervisor',
+                            comment: 'Administrator opened this appraisal so the employee can correct it.'
+                          })
+                        })
+                        const result = await response.json()
+                        if (!response.ok) {
+                          alert(result.error || 'Could not open this appraisal for editing')
+                          return
+                        }
+                        setAppraisal({ ...appraisal, status: 'draft' })
+                        alert('The appraisal is open again. The employee can edit it, or you can use Edit appraisal.')
+                      } catch {
+                        alert('Could not open this appraisal for editing')
+                      } finally {
+                        setSubmittingWorkflow(false)
+                      }
+                    }}
+                    className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50"
+                  >
+                    Open for employee
+                  </button>
+                </>
+              )}
               </div>
             </div>
             

@@ -33,6 +33,10 @@ function CreateAppraisalContent() {
   // Check if we're loading an existing appraisal
   const appraisalId = searchParams?.get('appraisalId')
   const isEditMode = !!appraisalId
+  const isAppraisalAdmin = Boolean(
+    session?.user?.roles?.some((role: string) => ['HR', 'ADMIN', 'HR_MANAGER', 'SUPERUSER', 'SYSTEM_ADMINISTRATOR', 'SUPER_ADMIN', 'admin'].includes(role))
+    || session?.user?.permissions?.some((permission: string) => ['hr.full_access', 'hr.view_all_performance'].includes(permission))
+  )
   
   const [currentStep, setCurrentStep] = useState(1)
   const [activeTab, setActiveTab] = useState('my-appraisal')
@@ -311,13 +315,8 @@ function CreateAppraisalContent() {
           // If appraisal is submitted (not draft) and user is supervisor/reviewer, redirect to view page IMMEDIATELY
           // This ensures supervisors/reviewers never see the create form for submitted appraisals
           if (appraisalData && appraisalData.status && appraisalData.status !== 'draft' && session?.user?.id) {
-            const isSupervisor = appraisalData.supervisorId === session.user.id
-            const isReviewer = appraisalData.reviewerId === session.user.id
-            
-            // Also check if user is HR/admin (they can edit submitted appraisals)
-            const isHR = session.user.roles?.some((r: string) => ['HR', 'ADMIN', 'HR_MANAGER', 'SUPERUSER', 'SYSTEM_ADMINISTRATOR', 'SUPER_ADMIN'].includes(r))
-            
-            // Check if user is the employee owner by comparing employeeId with user's employee record
+            const isHR = session.user.roles?.some((r: string) => ['HR', 'ADMIN', 'HR_MANAGER', 'SUPERUSER', 'SYSTEM_ADMINISTRATOR', 'SUPER_ADMIN', 'admin'].includes(r))
+              || session.user.permissions?.some((permission: string) => ['hr.full_access', 'hr.view_all_performance'].includes(permission))
             let isOwner = false
             const appraisalEmployeeId = appraisalData.employeeId || appraisalData.employee?.id
             if (appraisalEmployeeId) {
@@ -325,18 +324,18 @@ function CreateAppraisalContent() {
                 const employeeResponse = await fetch(`/api/hr/employees/by-email/${encodeURIComponent(session.user.email || '')}`)
                 if (employeeResponse.ok) {
                   const employeeData = await employeeResponse.json()
-                  // employeeId is an employee ID, so compare with employee record id
                   isOwner = employeeData.id === appraisalEmployeeId
-                  console.log('Ownership check:', { employeeDataId: employeeData.id, appraisalEmployeeId, isOwner })
                 }
               } catch (err) {
                 console.error('Error checking employee ownership:', err)
               }
             }
-            
-            // Employees can complete the entire form including Stage 4 (Performance Assessment)
-            // Once submitted, they will be locked from editing (handled in the form)
-            // Supervisors/reviewers will use the view page to add their ratings
+
+            // Submitted appraisals stay locked until an administrator opens them again.
+            if (!isHR || isOwner) {
+              router.push(`/hr/performance/appraisals/${appraisalId}`)
+              return
+            }
           }
           
           const appraisalDataForForm = result.appraisal || result.data
@@ -780,8 +779,9 @@ function CreateAppraisalContent() {
         },
         comments: formData.comments,
         recommendations: formData.recommendations || {},
-        status: 'draft',
-        workflowStatus: 'draft',
+        status: formData.status && formData.status !== 'draft' && isAppraisalAdmin ? formData.status : 'draft',
+        workflowStatus: formData.status && formData.status !== 'draft' && isAppraisalAdmin ? formData.status : 'draft',
+        preserveStatus: Boolean(formData.status && formData.status !== 'draft' && isAppraisalAdmin),
         appraisalType: formData.appraisalType || 'annual'
       }
       
@@ -1107,7 +1107,7 @@ function CreateAppraisalContent() {
                     className="flex items-center gap-2"
             >
               <Save className="w-4 h-4" />
-              {isSavingDraft ? 'Saving...' : 'Save Draft'}
+              {isSavingDraft ? 'Saving...' : (formData.status && formData.status !== 'draft' && isAppraisalAdmin ? 'Save changes' : 'Save Draft')}
             </Button>
 
             {currentStep === appraisalSteps.length ? (

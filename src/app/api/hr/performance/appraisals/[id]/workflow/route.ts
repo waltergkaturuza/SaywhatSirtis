@@ -120,7 +120,8 @@ export async function POST(
     const canActAsSupervisor = !isAppraisalOwner && (isSupervisor || isEmployeeSupervisor || (isHR && !isAppraisalOwner) || (hasHRPermission && !isAppraisalOwner))
     const canActAsReviewer = !isAppraisalOwner && (isReviewer || isEmployeeReviewer || (isHR && !isAppraisalOwner) || (hasHRPermission && !isAppraisalOwner))
     
-    const canAct = (role === 'supervisor' && canActAsSupervisor) || (role === 'reviewer' && canActAsReviewer)
+    const canReopen = action === 'reopen' && actorIsHR && !isAppraisalOwner
+    const canAct = canReopen || (role === 'supervisor' && canActAsSupervisor) || (role === 'reviewer' && canActAsReviewer)
 
     console.log('Workflow permission check:', {
       userId: userId,
@@ -234,6 +235,10 @@ export async function POST(
     } else if (action === 'final_approve' && role === 'reviewer') {
       newStatus = 'approved'
       reviewerApprovedAt = new Date()
+    } else if (action === 'reopen') {
+      newStatus = 'draft'
+      supervisorApprovedAt = null
+      reviewerApprovedAt = null
     }
 
     // Update the appraisal
