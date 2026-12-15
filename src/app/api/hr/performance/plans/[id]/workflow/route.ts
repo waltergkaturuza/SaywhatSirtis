@@ -33,7 +33,8 @@ export async function POST(
 
     const { id: planId } = await params
     const body = await request.json()
-    const { action, comment, role } = body // action: 'comment' | 'request_changes' | 'approve' | 'final_approve'
+    let { action, role, reviewerId } = body as { action?: string; role?: string; reviewerId?: string }
+    const comment = body.comment as string | undefined
 
     // Get the current user's employee record
     const employee = await prisma.employees.findFirst({
