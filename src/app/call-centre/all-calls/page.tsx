@@ -2,6 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { ModulePage } from "@/components/layout/enhanced-layout";
 import { 
   MagnifyingGlassIcon,
@@ -127,6 +128,7 @@ const communicationModes = {
 };
 
 export default function AllCallsPage() {
+  const router = useRouter();
   const { data: session } = useSession();
   const [calls, setCalls] = useState<CallRecord[]>([]);
   const [filteredCalls, setFilteredCalls] = useState<CallRecord[]>([]);
@@ -138,6 +140,33 @@ export default function AllCallsPage() {
     const query = new URLSearchParams(window.location.search).get('q')
     if (query) setSearchTerm(query)
   }, []);
+
+  useEffect(() => {
+    const callId = new URLSearchParams(window.location.search).get('call')
+    if (!callId) return
+
+    let cancelled = false
+    const openLinkedCall = async () => {
+      try {
+        const response = await fetch(`/api/call-centre/calls/${callId}`)
+        const data = await response.json()
+        if (cancelled || !response.ok || !data.call) return
+        if (String(data.call.isCase || '').toUpperCase() === 'YES') {
+          router.replace(`/call-centre/cases/${data.call.id}`)
+          return
+        }
+        setSelectedCall(toCallRecord(data.call))
+        setShowCallDetail(true)
+      } catch {
+        // The calls list remains usable when this record cannot be opened.
+      }
+    }
+
+    openLinkedCall()
+    return () => {
+      cancelled = true
+    }
+  }, [router]);
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [selectedCall, setSelectedCall] = useState<CallRecord | null>(null);
   const [relatedRecords, setRelatedRecords] = useState<RelatedRecord[]>([]);
@@ -243,15 +272,20 @@ export default function AllCallsPage() {
     };
   }, [showCallDetail, selectedCall?.id]);
 
-  const openRelatedRecord = async (id: string) => {
-    const existing = calls.find((call) => call.id === id);
+  const openRelatedRecord = async (item: RelatedRecord) => {
+    if (item.kind === 'Case') {
+      router.push(`/call-centre/cases/${item.id}`);
+      return;
+    }
+
+    const existing = calls.find((call) => call.id === item.id);
     if (existing) {
       setSelectedCall(existing);
       return;
     }
 
     try {
-      const response = await fetch(`/api/call-centre/calls/${id}`);
+      const response = await fetch(`/api/call-centre/calls/${item.id}`);
       const data = await response.json();
       if (response.ok && data.call) setSelectedCall(toCallRecord(data.call));
     } catch {
@@ -1169,12 +1203,14 @@ export default function AllCallsPage() {
                       <li key={item.id}>
                         <button
                           type="button"
-                          onClick={() => openRelatedRecord(item.id)}
+                          onClick={() => openRelatedRecord(item)}
                           className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-orange-200 bg-white px-2 py-1.5 text-left hover:border-orange-400 hover:bg-orange-50"
                         >
                           <span className="min-w-0">
                             <span className="block font-semibold text-orange-700 underline-offset-2 hover:underline">
-                              {item.kind || 'Call'} {item.caseNumber || item.callNumber || 'Open record'}
+                              {item.kind === 'Case'
+                                ? `Case ${item.caseNumber || 'Open case'}`
+                                : `Call ${item.callNumber || 'Open call'}`}
                             </span>
                             <span className="mt-0.5 block text-gray-600">
                               {[item.person, item.purpose, item.status, item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ''].filter(Boolean).join(' · ')}

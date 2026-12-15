@@ -20,6 +20,7 @@ export default function CaseViewPage() {
     const fetchCaseData = async () => {
       if (!recordId) return
 
+      let openingCall = false
       try {
         setLoading(true)
         setError('')
@@ -33,6 +34,11 @@ export default function CaseViewPage() {
         }
 
         if (data.success && data.case) {
+          if (String(data.case.isCase || '').toUpperCase() !== 'YES') {
+            openingCall = true
+            router.replace(`/call-centre/all-calls?call=${data.case.id}`)
+            return
+          }
           setCaseData(data.case)
         } else {
           throw new Error('Case data not found')
@@ -41,13 +47,15 @@ export default function CaseViewPage() {
         console.error('Error fetching case:', err)
         setError(err instanceof Error ? err.message : 'Failed to load case data')
       } finally {
-        setLoading(false)
-        window.scrollTo({ top: 0, behavior: 'smooth' })
+        if (!openingCall) {
+          setLoading(false)
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }
       }
     }
 
     fetchCaseData()
-  }, [recordId])
+  }, [recordId, router])
 
   if (loading) {
     return (
@@ -194,12 +202,14 @@ export default function CaseViewPage() {
                   {caseData.relatedRecords.map((item: { id: string; caseNumber?: string; callNumber?: string; kind?: string; status?: string; purpose?: string; person?: string; createdAt?: string }) => (
                     <li key={item.id}>
                       <Link
-                        href={`/call-centre/cases/${item.id}`}
+                        href={item.kind === 'Case' ? `/call-centre/cases/${item.id}` : `/call-centre/all-calls?call=${item.id}`}
                         className="group flex cursor-pointer items-center justify-between gap-3 rounded-md border border-orange-200 bg-orange-50/40 px-3 py-2 text-left hover:border-orange-400 hover:bg-orange-50"
                       >
                         <span className="min-w-0">
                           <span className="block text-sm font-semibold text-orange-700 underline-offset-2 group-hover:underline">
-                            {item.kind || 'Call'} {item.caseNumber || item.callNumber || 'Open record'}
+                            {item.kind === 'Case'
+                              ? `Case ${item.caseNumber || 'Open case'}`
+                              : `Call ${item.callNumber || 'Open call'}`}
                           </span>
                           <span className="mt-1 block text-xs text-gray-600">
                             {[item.person, item.purpose, item.status, item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ''].filter(Boolean).join(' · ')}

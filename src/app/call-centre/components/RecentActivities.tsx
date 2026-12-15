@@ -129,7 +129,11 @@ const RecentActivities: React.FC = () => {
               <h2 className="text-xl font-semibold text-saywhat-dark mb-4">Recent Activities</h2>
               <div className="space-y-4">
                 {activitiesData.recentActivities.map((activity) => {
-                  const href = activity.recordId ? `/call-centre/cases/${activity.recordId}` : null
+                  const href = activity.recordId
+                    ? activity.type === 'call'
+                      ? `/call-centre/all-calls?call=${activity.recordId}`
+                      : `/call-centre/cases/${activity.recordId}`
+                    : null
                   const row = (
                     <>
                       <div className="flex-shrink-0">

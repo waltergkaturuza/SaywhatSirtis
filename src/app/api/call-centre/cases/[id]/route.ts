@@ -151,6 +151,7 @@ export async function GET(
     // Return actual case data from database (no transformation/mock data)
     const caseData = {
       id: call.id,
+      isCase: call.isCase,
       caseNumber: call.caseNumber, // Use actual case number from database
       callNumber: call.callNumber, // Use actual call number from database
       status: call.status || 'OPEN',
