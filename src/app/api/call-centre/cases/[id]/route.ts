@@ -13,6 +13,59 @@ function isAutomaticMedium(value: unknown) {
   return normalized === '' || normalized === 'MEDIUM' || normalized === 'MED'
 }
 
+function personName(value: unknown) {
+  const name = String(value || '').trim().replace(/\s+/g, ' ')
+  if (name.length < 3) return ''
+  if (['anonymous', 'unknown', 'n/a', 'na', 'none', 'test'].includes(name.toLowerCase())) return ''
+  return name
+}
+
+function phoneTail(value: unknown) {
+  const digits = String(value || '').replace(/\D/g, '')
+  return digits.length >= 7 ? digits.slice(-9) : ''
+}
+
+async function relatedCallerRecords(call: { id: string; callerName: string | null; clientName: string | null; callerPhone: string | null }) {
+  const names = [...new Set([personName(call.callerName), personName(call.clientName)].filter(Boolean))]
+  const tail = phoneTail(call.callerPhone)
+  const matches: { callerName?: { equals: string; mode: 'insensitive' }; clientName?: { equals: string; mode: 'insensitive' }; callerPhone?: { contains: string } }[] = []
+  if (tail) matches.push({ callerPhone: { contains: tail } })
+  for (const name of names) {
+    matches.push({ callerName: { equals: name, mode: 'insensitive' } })
+    matches.push({ clientName: { equals: name, mode: 'insensitive' } })
+  }
+  if (matches.length === 0) return []
+
+  const rows = await prisma.call_records.findMany({
+    where: { id: { not: call.id }, OR: matches },
+    select: {
+      id: true,
+      caseNumber: true,
+      callNumber: true,
+      isCase: true,
+      status: true,
+      purpose: true,
+      subject: true,
+      callerName: true,
+      clientName: true,
+      createdAt: true,
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 20,
+  })
+
+  return rows.map((row) => ({
+    id: row.id,
+    caseNumber: row.caseNumber,
+    callNumber: row.callNumber,
+    kind: String(row.isCase || '').toUpperCase() === 'YES' ? 'Case' : 'Call',
+    status: row.status || '',
+    purpose: purposeFromCaseFields(row.purpose, '') || row.subject || '',
+    person: personName(row.clientName) || personName(row.callerName) || row.callerName || '',
+    createdAt: row.createdAt.toISOString(),
+  }))
+}
+
 function purposeFromCaseFields(purpose: unknown, category: unknown) {
   const candidates = [purpose, category]
   for (const candidate of candidates) {
@@ -140,7 +193,8 @@ export async function GET(
       nextAction: call.resolution || '',
       referrals: call.referral || '',
       outcome: call.status === 'RESOLVED' ? 'Resolved' : call.status === 'CLOSED' ? 'Closed' : 'Pending',
-      closedDate: call.resolvedAt || (['CLOSED', 'RESOLVED'].includes(String(call.status || '').toUpperCase()) ? call.updatedAt : null)
+      closedDate: call.resolvedAt || (['CLOSED', 'RESOLVED'].includes(String(call.status || '').toUpperCase()) ? call.updatedAt : null),
+      relatedRecords: await relatedCallerRecords(call)
     };
 
     return NextResponse.json({

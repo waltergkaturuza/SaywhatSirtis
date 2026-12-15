@@ -11,19 +11,21 @@ import { HomeBack } from '@/components/layout/home-back'
 export default function CaseViewPage() {
   const router = useRouter()
   const params = useParams()
+  const recordId = Array.isArray(params.id) ? params.id[0] : params.id
   const [caseData, setCaseData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string>('')
 
   useEffect(() => {
     const fetchCaseData = async () => {
-      if (!params.id) return
+      if (!recordId) return
 
       try {
         setLoading(true)
         setError('')
+        setCaseData(null)
 
-        const response = await fetch(`/api/call-centre/cases/${params.id}`)
+        const response = await fetch(`/api/call-centre/cases/${recordId}`)
         const data = await response.json()
 
         if (!response.ok) {
@@ -40,11 +42,12 @@ export default function CaseViewPage() {
         setError(err instanceof Error ? err.message : 'Failed to load case data')
       } finally {
         setLoading(false)
+        window.scrollTo({ top: 0, behavior: 'smooth' })
       }
     }
 
     fetchCaseData()
-  }, [params.id])
+  }, [recordId])
 
   if (loading) {
     return (
@@ -113,7 +116,7 @@ export default function CaseViewPage() {
                 {caseData.priority ? `${caseData.priority} Priority` : 'Priority not set'}
               </span>
               <Link
-                href={`/call-centre/cases/${params.id}/edit`}
+                href={`/call-centre/cases/${recordId}/edit`}
                 className="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md shadow-sm text-sm font-medium text-white hover:bg-blue-700"
               >
                 <PencilIcon className="h-4 w-4 mr-2" />
@@ -184,6 +187,34 @@ export default function CaseViewPage() {
               </div>
             </div>
 
+            <div className="bg-white rounded-lg shadow p-3">
+              <h2 className="text-sm font-semibold text-gray-900 mb-3">Related calls and cases</h2>
+              {Array.isArray(caseData.relatedRecords) && caseData.relatedRecords.length > 0 ? (
+                <ul className="space-y-2">
+                  {caseData.relatedRecords.map((item: { id: string; caseNumber?: string; callNumber?: string; kind?: string; status?: string; purpose?: string; person?: string; createdAt?: string }) => (
+                    <li key={item.id}>
+                      <Link
+                        href={`/call-centre/cases/${item.id}`}
+                        className="group flex cursor-pointer items-center justify-between gap-3 rounded-md border border-orange-200 bg-orange-50/40 px-3 py-2 text-left hover:border-orange-400 hover:bg-orange-50"
+                      >
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-orange-700 underline-offset-2 group-hover:underline">
+                            {item.kind || 'Call'} {item.caseNumber || item.callNumber || 'Open record'}
+                          </span>
+                          <span className="mt-1 block text-xs text-gray-600">
+                            {[item.person, item.purpose, item.status, item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ''].filter(Boolean).join(' · ')}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-xs font-semibold text-orange-700">Open</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-gray-500">No other calls or cases for this caller or victim.</p>
+              )}
+            </div>
+
           </div>
 
           <div className="bg-white rounded-lg shadow p-3 min-w-0">
@@ -239,7 +270,7 @@ export default function CaseViewPage() {
               </div>
             </div>
 
-            <CaseHistory caseId={params.id as string} />
+            <CaseHistory caseId={recordId || ''} />
           </div>
       </div>
       </div>
