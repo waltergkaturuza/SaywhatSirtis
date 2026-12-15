@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { canViewAllPerformance } from '@/lib/hr/performance-access'
+import { canViewAllPerformance, parsePlanDate } from '@/lib/hr/performance-access'
 
 // GET a single performance plan by ID
 export async function GET(
@@ -362,6 +362,13 @@ export async function PUT(
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
     }
 
+    if (existingPlan.status !== 'draft' && !isHR) {
+      return NextResponse.json(
+        { error: 'This plan has been submitted and is locked. An administrator can open it for editing.' },
+        { status: 403 }
+      )
+    }
+
     // Prepare update data with ALL fields from body (formData)
     const updateData: any = {
       updatedAt: new Date()
@@ -398,15 +405,13 @@ export async function PUT(
     // Update date fields
     if (body.startDate || body.reviewPeriod?.startDate || body.planPeriod?.startDate) {
       const startDate = body.startDate || body.reviewPeriod?.startDate || body.planPeriod?.startDate;
-      if (startDate) {
-        updateData.startDate = new Date(startDate);
-      }
+      const parsedStart = parsePlanDate(startDate)
+      if (parsedStart) updateData.startDate = parsedStart
     }
     if (body.endDate || body.reviewPeriod?.endDate || body.planPeriod?.endDate) {
       const endDate = body.endDate || body.reviewPeriod?.endDate || body.planPeriod?.endDate;
-      if (endDate) {
-        updateData.endDate = new Date(endDate);
-      }
+      const parsedEnd = parsePlanDate(endDate)
+      if (parsedEnd) updateData.endDate = parsedEnd
     }
 
     // Update status

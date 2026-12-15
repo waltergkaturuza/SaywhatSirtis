@@ -33,7 +33,7 @@ export async function POST(
 
     const { id: planId } = await params
     const body = await request.json()
-    let { action, comment, role, reviewerId } = body
+    const { action, comment, role } = body // action: 'comment' | 'request_changes' | 'approve' | 'final_approve'
 
     // Get the current user's employee record
     const employee = await prisma.employees.findFirst({
@@ -148,10 +148,11 @@ export async function POST(
     const canActAsSupervisor = !isPlanOwner && (isSupervisor || isHR)
     const canActAsReviewer = !isPlanOwner && (isReviewer || isHR)
     const canSubmit = action === 'submit' && (isPlanOwner || isHR)
+    const canReopen = action === 'reopen' && isHR
     const canAssignReviewer = action === 'assign-reviewer' && Boolean(reviewerId) && canActAsSupervisor
     const canComplete = action === 'complete' && (plan.workflowStatus === 'approved' || plan.status === 'approved') && (canActAsReviewer || isPlanOwner || isHR)
 
-    const canAct = canSubmit || canAssignReviewer || canComplete || (role === 'supervisor' && canActAsSupervisor) || (role === 'reviewer' && canActAsReviewer)
+    const canAct = canSubmit || canReopen || canAssignReviewer || canComplete || (role === 'supervisor' && canActAsSupervisor) || (role === 'reviewer' && canActAsReviewer)
 
     if (!canAct) {
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
@@ -229,7 +230,14 @@ export async function POST(
     } else if (action === 'complete') {
       newStatus = 'completed'
       newWorkflowStatus = 'completed'
-    } else if (!['comment', 'request_changes', 'approve', 'final_approve'].includes(action)) {
+    } else if (action === 'reopen') {
+      newStatus = 'draft'
+      newWorkflowStatus = 'draft'
+      supervisorApproval = 'pending'
+      reviewerApproval = 'pending'
+      supervisorApprovedAt = null
+      reviewerApprovedAt = null
+    } else if (!['comment', 'request_changes', 'approve', 'final_approve', 'reopen'].includes(action)) {
       return NextResponse.json({ error: 'Unknown workflow action' }, { status: 400 })
     }
 

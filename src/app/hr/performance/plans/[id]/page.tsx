@@ -116,6 +116,7 @@ export default function ViewPlanPage() {
   const [error, setError] = useState<string | null>(null)
   const [isSupervisor, setIsSupervisor] = useState(false)
   const [isReviewer, setIsReviewer] = useState(false)
+  const [canManagePlan, setCanManagePlan] = useState(false)
   const [activeWorkflowTab, setActiveWorkflowTab] = useState<'submitted' | 'supervisor' | 'reviewer'>('submitted')
   const [currentSupervisorComment, setCurrentSupervisorComment] = useState('')
   const [currentReviewerComment, setCurrentReviewerComment] = useState('')
@@ -291,6 +292,7 @@ export default function ViewPlanPage() {
             
             setIsSupervisor(canActAsSupervisor)
             setIsReviewer(canActAsReviewer)
+            setCanManagePlan(Boolean(isHR || hasHRPermission))
             
             // Set default tab based on user role and plan status
             if (planData.status !== 'draft') {
@@ -1152,6 +1154,49 @@ export default function ViewPlanPage() {
                 <PencilIcon className="h-4 w-4 mr-2" />
                 Edit
               </Link>
+            )}
+            {canManagePlan && plan.status !== 'draft' && (
+              <>
+                <Link
+                  href={`/hr/performance/plans/create?planId=${plan.id}&edit=true`}
+                  className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
+                >
+                  <PencilIcon className="h-4 w-4 mr-2" />
+                  Edit plan
+                </Link>
+                <button
+                  type="button"
+                  disabled={submittingWorkflow}
+                  onClick={async () => {
+                    setSubmittingWorkflow(true)
+                    try {
+                      const response = await fetch(`/api/hr/performance/plans/${plan.id}/workflow`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          action: 'reopen',
+                          role: 'supervisor',
+                          comment: 'Administrator opened this plan so the dates and other details can be corrected.'
+                        })
+                      })
+                      const result = await response.json()
+                      if (!response.ok) {
+                        alert(result.error || 'Could not open this plan for editing')
+                        return
+                      }
+                      setPlan({ ...plan, status: 'draft' })
+                      alert('The plan is open again. The employee can edit it, or you can use Edit plan.')
+                    } catch {
+                      alert('Could not open this plan for editing')
+                    } finally {
+                      setSubmittingWorkflow(false)
+                    }
+                  }}
+                  className="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-orange-600 hover:bg-orange-700 disabled:opacity-50"
+                >
+                  Open for employee
+                </button>
+              </>
             )}
           </div>
         </div>

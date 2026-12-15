@@ -29,6 +29,18 @@ function normalizeRole(role: string): string {
   return aliases[upper] || upper
 }
 
+/** Store a calendar date at noon UTC so it does not roll back a day in local time. */
+export function parsePlanDate(value: unknown): Date | null {
+  const raw = String(value ?? '').trim()
+  if (!raw) return null
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw)
+  if (!match) {
+    const parsed = new Date(raw)
+    return Number.isNaN(parsed.getTime()) ? null : parsed
+  }
+  return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0))
+}
+
 export function canViewAllPerformance(user: AccessUser, session?: AccessSession): boolean {
   const roles = [
     user.role,

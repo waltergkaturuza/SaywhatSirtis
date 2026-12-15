@@ -15,6 +15,11 @@ import {
   WorkflowComment
 } from "@/components/hr/performance/performance-plan-types"
 
+function dateInputValue(value?: string) {
+  const match = /^(\d{4}-\d{2}-\d{2})/.exec(String(value || ''))
+  return match ? match[1] : ''
+}
+
 function CreatePerformancePlanPageContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -27,6 +32,11 @@ function CreatePerformancePlanPageContent() {
   const isForCurrentUser = searchParams.get('self') === 'true' || !searchParams.get('employee')
   const planId = searchParams.get('planId')
   const isEditMode = searchParams.get('edit') === 'true'
+  const isPlanAdmin = Boolean(
+    session?.user?.roles?.some((role: string) => ['HR', 'ADMIN', 'HR_MANAGER', 'SUPERUSER', 'SYSTEM_ADMINISTRATOR', 'SUPER_ADMIN', 'admin'].includes(role))
+    || session?.user?.permissions?.some((permission: string) => ['hr.full_access', 'hr.view_all_performance'].includes(permission))
+  )
+  const editingLockedPlan = isPlanAdmin && Boolean(formData.status && formData.status !== 'draft')
   const isViewMode = planId && !isEditMode
   
   // New state for dynamic data
@@ -509,36 +519,11 @@ function CreatePerformancePlanPageContent() {
         // If plan is submitted (not draft) and user is supervisor/reviewer, redirect to view page IMMEDIATELY
         // This ensures supervisors/reviewers never see the create form for submitted plans
         if (planData.status && planData.status !== 'draft' && session?.user?.id) {
-          const isSupervisor = planData.supervisorId === session.user.id
-          const isReviewer = planData.reviewerId === session.user.id
-          
-          // Also check if user is HR/admin (they can edit submitted plans)
-          const isHR = session.user.roles?.some((r: string) => ['HR', 'ADMIN', 'HR_MANAGER', 'SUPERUSER', 'SYSTEM_ADMINISTRATOR', 'SUPER_ADMIN'].includes(r))
-          
-          // Check if user is the employee owner by comparing employeeId with user's employee record
-          let isOwner = false
-          if (planData.employeeId) {
-            try {
-              const employeeResponse = await fetch(`/api/hr/employees/by-email/${encodeURIComponent(session.user.email || '')}`)
-              if (employeeResponse.ok) {
-                const employeeData = await employeeResponse.json()
-                // employeeId is an employee ID, so compare with employee record id
-                isOwner = employeeData.id === planData.employeeId
-                console.log('Ownership check:', { employeeDataId: employeeData.id, planEmployeeId: planData.employeeId, isOwner })
-              }
-            } catch (err) {
-              console.error('Error checking employee ownership:', err)
-            }
-          }
-          
-          // If user is supervisor/reviewer (but not HR/admin or owner), redirect to view page IMMEDIATELY
-          if ((isSupervisor || isReviewer) && !isHR && !isOwner) {
-            console.log('🔀 Redirecting supervisor/reviewer to view page for submitted plan')
-            console.log('   Plan status:', planData.status)
-            console.log('   Is supervisor:', isSupervisor)
-            console.log('   Is reviewer:', isReviewer)
-            console.log('   Is HR:', isHR)
-            console.log('   Is owner:', isOwner)
+          const isHR = session.user.roles?.some((r: string) => ['HR', 'ADMIN', 'HR_MANAGER', 'SUPERUSER', 'SYSTEM_ADMINISTRATOR', 'SUPER_ADMIN', 'admin'].includes(r))
+            || session.user.permissions?.some((permission: string) => ['hr.full_access', 'hr.view_all_performance'].includes(permission))
+
+          // Submitted plans stay locked until an administrator opens them again.
+          if (!isHR) {
             router.push(`/hr/performance/plans/${planId}`)
             return
           }
@@ -1117,7 +1102,8 @@ function CreatePerformancePlanPageContent() {
             startDate: formData.startDate || formData.planPeriod?.startDate || '',
             endDate: formData.endDate || formData.planPeriod?.endDate || ''
           },
-          isDraft: true
+          isDraft: true,
+          preserveStatus: isPlanAdmin && Boolean(formData.status && formData.status !== 'draft')
         })
       })
 
@@ -1522,9 +1508,10 @@ function CreatePerformancePlanPageContent() {
                 >
                   {(() => {
                     const currentYear = new Date().getFullYear();
+                    const selectedYear = parseInt(String(formData.planYear || currentYear), 10)
+                    const firstYear = Math.min(currentYear, Number.isNaN(selectedYear) ? currentYear : selectedYear)
                     const years = [];
-                    // Generate years from current year to 20 years in the future for long-term planning
-                    for (let year = currentYear; year <= currentYear + 20; year++) {
+                    for (let year = firstYear; year <= currentYear + 20; year++) {
                       years.push(
                         <option key={year} value={year.toString()}>
                           {year} {year === currentYear ? '(Current Year)' : ''}
@@ -1588,10 +1575,17 @@ function CreatePerformancePlanPageContent() {
                   <input
                     id="plan-start-date"
                     type="date"
-                    value={formData.startDate || formData.planPeriod?.startDate || ''}
+                    min={`${formData.planYear || new Date().getFullYear()}-01-01`}
+                    max={`${formData.planYear || new Date().getFullYear()}-12-31`}
+                    value={dateInputValue(formData.startDate || formData.planPeriod?.startDate)}
                     onChange={(e) => {
-                      handleInputChange("startDate", e.target.value)
-                      setFormData((prev) => ({ ...prev, planPeriod: { ...(prev.planPeriod || {}), startDate: e.target.value, endDate: prev.planPeriod?.endDate || prev.endDate || '' } }))
+                      const startDate = e.target.value
+                      clearIssue('startDate')
+                      setFormData((prev) => ({
+                        ...prev,
+                        startDate,
+                        planPeriod: { ...(prev.planPeriod || {}), startDate, endDate: prev.planPeriod?.endDate || prev.endDate || '' }
+                      }))
                     }}
                     className={requiredInputClass('plan-start-date')}
                   />
@@ -1605,15 +1599,25 @@ function CreatePerformancePlanPageContent() {
                   <input
                     id="plan-end-date"
                     type="date"
-                    value={formData.endDate || formData.planPeriod?.endDate || ''}
+                    min={`${formData.planYear || new Date().getFullYear()}-01-01`}
+                    max={`${formData.planYear || new Date().getFullYear()}-12-31`}
+                    value={dateInputValue(formData.endDate || formData.planPeriod?.endDate)}
                     onChange={(e) => {
-                      handleInputChange("endDate", e.target.value)
-                      setFormData((prev) => ({ ...prev, planPeriod: { ...(prev.planPeriod || {}), startDate: prev.planPeriod?.startDate || prev.startDate || '', endDate: e.target.value } }))
+                      const endDate = e.target.value
+                      clearIssue('endDate')
+                      setFormData((prev) => ({
+                        ...prev,
+                        endDate,
+                        planPeriod: { ...(prev.planPeriod || {}), startDate: prev.planPeriod?.startDate || prev.startDate || '', endDate }
+                      }))
                     }}
                     className={requiredInputClass('plan-end-date')}
                   />
                 </div>
               </div>
+              <p className="mt-4 text-sm text-gray-600">
+                The period can be any dates in the plan year, including dates earlier this year. For a 2026 annual plan, 05/01/2026 to 12/31/2026 is allowed.
+              </p>
             </div>
           </div>
         )
@@ -2908,7 +2912,7 @@ function CreatePerformancePlanPageContent() {
                         disabled={isSavingDraft}
                         className="flex items-center space-x-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-50"
                       >
-                        <span>{isSavingDraft ? 'Saving...' : 'Save Draft'}</span>
+                        <span>{isSavingDraft ? 'Saving...' : (editingLockedPlan ? 'Save changes' : 'Save Draft')}</span>
                       </button>
                       {currentStep < performancePlanSteps.length ? (
                         <button
@@ -3381,7 +3385,7 @@ function CreatePerformancePlanPageContent() {
                     disabled={isSavingDraft}
                     className="flex items-center space-x-2 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 disabled:opacity-50 disabled:transform-none"
                   >
-                    <span>{isSavingDraft ? 'Saving...' : '💾 Save Draft'}</span>
+                    <span>{isSavingDraft ? 'Saving...' : (editingLockedPlan ? 'Save changes' : '💾 Save Draft')}</span>
                   </button>
                   
                   {currentStep < performancePlanSteps.length ? (

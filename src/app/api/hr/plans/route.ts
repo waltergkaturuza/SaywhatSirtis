@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
 import { validatePerformancePlan, formatValidationErrors, ValidationResult } from "@/lib/validations/performance-validations";
-import { resolvedPlanWorkflow } from "@/lib/hr/performance-access";
+import { canViewAllPerformance, parsePlanDate, resolvedPlanWorkflow } from "@/lib/hr/performance-access";
 
 export async function GET(request: NextRequest) {
   try {
@@ -129,11 +129,11 @@ export async function POST(request: NextRequest) {
       });
 
       const isOwnPlan = existingPlan.employeeId === employeeRecord?.id;
-      const isHR = session.user.roles?.some((r: string) => ['HR', 'ADMIN', 'HR_MANAGER', 'SUPERUSER'].includes(r));
-      const isSupervisor = existingPlan.supervisorId === session.user.id;
-      const isReviewer = existingPlan.reviewerId === session.user.id;
-
-      // Allow updates if user is the owner or HR (even for submitted plans, owners can update drafts)
+      const isHR = canViewAllPerformance(
+        { roles: session.user.roles },
+        { user: { roles: session.user.roles, permissions: session.user.permissions } }
+      );
+      // Allow updates if user is the owner or an administrator
       // For supervisors/reviewers, only allow updates if they're reviewing (not editing the plan itself)
       if (!isOwnPlan && !isHR) {
         // Supervisors and reviewers can only update via workflow, not edit the plan directly
@@ -143,10 +143,12 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      // If plan is submitted (not draft) and user is not HR, only allow draft saves (not status changes)
-      if (existingPlan.status !== 'draft' && isDraft && !isHR) {
-        // Only owner can continue editing as draft even if previously submitted
-        // This allows users to make revisions after submission
+      // A submitted plan stays locked until an administrator opens it again.
+      if (existingPlan.status !== 'draft' && !isHR) {
+        return NextResponse.json(
+          { error: 'This plan has been submitted and is locked. An administrator can open it for editing.', success: false },
+          { status: 403 }
+        );
       }
 
       // Validate plan data if submitting (not draft)
@@ -168,9 +170,12 @@ export async function POST(request: NextRequest) {
       }
 
       // Prepare update data with ALL fields from formData
-      const nextStatus = isDraft
-        ? 'draft'
-        : (formData.status && formData.status !== 'draft' ? formData.status : 'submitted')
+      const preserveStatus = Boolean(body?.preserveStatus) && isHR && existingPlan.status !== 'draft'
+      const nextStatus = preserveStatus
+        ? existingPlan.status
+        : isDraft
+          ? 'draft'
+          : (formData.status && formData.status !== 'draft' ? formData.status : 'submitted')
       const updateData: any = {
         status: nextStatus,
         updatedAt: new Date()
@@ -213,10 +218,12 @@ export async function POST(request: NextRequest) {
       const endDate = formData.endDate || formData.reviewPeriod?.endDate || formData.planPeriod?.endDate
       
       if (startDate) {
-        updateData.startDate = new Date(startDate);
+        const parsedStart = parsePlanDate(startDate)
+        if (parsedStart) updateData.startDate = parsedStart
       }
       if (endDate) {
-        updateData.endDate = new Date(endDate);
+        const parsedEnd = parsePlanDate(endDate)
+        if (parsedEnd) updateData.endDate = parsedEnd
       }
       
       // Also update planPeriod string if dates are provided and planPeriod wasn't already set
@@ -498,8 +505,14 @@ export async function POST(request: NextRequest) {
       const startDate = formData.startDate || formData.reviewPeriod?.startDate || formData.planPeriod?.startDate;
       const endDate = formData.endDate || formData.reviewPeriod?.endDate || formData.planPeriod?.endDate;
       
-      if (startDate) updateData.startDate = new Date(startDate);
-      if (endDate) updateData.endDate = new Date(endDate);
+      if (startDate) {
+        const parsedStart = parsePlanDate(startDate)
+        if (parsedStart) updateData.startDate = parsedStart
+      }
+      if (endDate) {
+        const parsedEnd = parsePlanDate(endDate)
+        if (parsedEnd) updateData.endDate = parsedEnd
+      }
       const draftReviewerId = await resolvePlanUserId(formData.reviewerId || employee.reviewer_id)
       if (draftReviewerId) updateData.reviewerId = draftReviewerId
       const draftSupervisorId = await resolvePlanUserId(formData.supervisor || employee.supervisor_id)
@@ -610,10 +623,12 @@ export async function POST(request: NextRequest) {
       const createStartDate = formData.startDate || formData.planPeriod?.startDate
       const createEndDate = formData.endDate || formData.planPeriod?.endDate
       if (createStartDate) {
-        planData.startDate = new Date(createStartDate);
+        const parsedStart = parsePlanDate(createStartDate)
+        if (parsedStart) planData.startDate = parsedStart
       }
       if (createEndDate) {
-        planData.endDate = new Date(createEndDate);
+        const parsedEnd = parsePlanDate(createEndDate)
+        if (parsedEnd) planData.endDate = parsedEnd
       }
       
       // Save JSON fields (deliverables, valueGoals, competencies, developmentNeeds)
