@@ -1,4 +1,5 @@
 "use client";
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import { useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
@@ -195,7 +196,7 @@ export default function Microsoft365IntegrationPage() {
 
   const formatTimestamp = (timestamp: string) => {
     try {
-      return new Date(timestamp).toLocaleString();
+      return formatDisplayDateTime(timestamp);
     } catch {
       return timestamp;
     }

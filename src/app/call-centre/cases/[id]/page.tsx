@@ -7,6 +7,7 @@ import DashboardLayout from "@/components/layout/dashboard-layout"
 import CaseHistory from "@/components/call-centre/CaseHistory"
 import { PencilIcon } from '@heroicons/react/24/outline'
 import { HomeBack } from '@/components/layout/home-back'
+import { formatDisplayDate } from '@/lib/display-date'
 
 export default function CaseViewPage() {
   const router = useRouter()
@@ -157,7 +158,7 @@ export default function CaseViewPage() {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Follow-up Date</label>
                   <p className="text-gray-900">
-                    {caseData.followUpDate ? new Date(caseData.followUpDate).toLocaleDateString() : 'Not scheduled'}
+                    {caseData.followUpDate ? formatDisplayDate(caseData.followUpDate) : 'Not scheduled'}
                   </p>
                 </div>
               </div>
@@ -212,7 +213,7 @@ export default function CaseViewPage() {
                               : `Call ${item.callNumber || 'Open call'}`}
                           </span>
                           <span className="mt-1 block text-xs text-gray-600">
-                            {[item.person, item.purpose, item.status, item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ''].filter(Boolean).join(' · ')}
+                            {[item.person, item.purpose, item.status, item.createdAt ? formatDisplayDate(item.createdAt) : ''].filter(Boolean).join(' · ')}
                           </span>
                         </span>
                         <span className="shrink-0 text-xs font-semibold text-orange-700">Open</span>
@@ -259,18 +260,18 @@ export default function CaseViewPage() {
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-gray-600">Created:</span>
-                  <span className="font-medium">{new Date(caseData.createdDate).toLocaleDateString()}</span>
+                  <span className="font-medium">{formatDisplayDate(caseData.createdDate)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Last Updated:</span>
-                  <span className="font-medium">{new Date(caseData.lastUpdated).toLocaleDateString()}</span>
+                  <span className="font-medium">{formatDisplayDate(caseData.lastUpdated)}</span>
                 </div>
                 {caseData.closedDate && (
                   <div className="flex justify-between">
                     <span className="text-gray-600">
                       {['RESOLVED', 'Resolved'].includes(caseData.status) ? 'Resolved:' : 'Closed:'}
                     </span>
-                    <span className="font-medium">{new Date(caseData.closedDate).toLocaleDateString()}</span>
+                    <span className="font-medium">{formatDisplayDate(caseData.closedDate)}</span>
                   </div>
                 )}
                 <div>

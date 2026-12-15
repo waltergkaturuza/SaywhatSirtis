@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useEffect, useMemo, useState } from "react"
 import { useSession } from "next-auth/react"
@@ -259,7 +260,7 @@ export function PerformanceMessages({
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-gray-900 truncate">{canSend ? thread.employeeName : thread.title}</span>
                     {thread.unread > 0 && <span className="text-xs bg-orange-500 text-white rounded-full px-1.5">{thread.unread}</span>}
-                    <span className="ml-auto text-xs text-gray-500 whitespace-nowrap">{new Date(thread.updatedAt).toLocaleDateString()}</span>
+                    <span className="ml-auto text-xs text-gray-500 whitespace-nowrap">{formatDisplayDate(thread.updatedAt)}</span>
                   </div>
                   <p className="text-xs text-gray-500 truncate">{thread.messages[thread.messages.length - 1]?.body}</p>
                 </button>

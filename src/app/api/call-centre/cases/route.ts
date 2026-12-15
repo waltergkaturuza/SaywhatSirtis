@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma, checkDatabaseConnection } from '@/lib/db-connection';
 import { assignDefaultCaseOfficersOnce, isPlaceholderOfficer } from '@/lib/call-centre/officer-names';
+import { formatDisplayDate } from '@/lib/display-date';
 
 const OPEN_STATUSES = ['OPEN', 'Open', 'open'];
 const IN_PROGRESS_STATUSES = ['IN_PROGRESS', 'IN PROGRESS', 'In Progress', 'in_progress', 'in-progress'];
@@ -39,7 +40,7 @@ function normalizeStatus(status?: string | null) {
 }
 
 function formatLocalDate(date: Date) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Harare' }).format(date);
+  return formatDisplayDate(date);
 }
 
 function transformCallToCase(call: {

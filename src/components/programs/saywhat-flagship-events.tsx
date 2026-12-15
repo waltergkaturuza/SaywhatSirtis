@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import React, { useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
@@ -408,7 +409,7 @@ export function SaywhatFlagshipEvents({ permissions, autoOpenForm = false }: Say
         <div style="padding: 20px; font-family: Arial, sans-serif;">
           <h1>${event.name}</h1>
           <p><strong>Description:</strong> ${event.description || 'N/A'}</p>
-          <p><strong>Date:</strong> ${new Date(event.startDate).toLocaleDateString()} ${event.startTime || ''} - ${new Date(event.endDate).toLocaleDateString()} ${event.endTime || ''}</p>
+          <p><strong>Date:</strong> ${formatDisplayDate(event.startDate)} ${event.startTime || ''} - ${formatDisplayDate(event.endDate)} ${event.endTime || ''}</p>
           <p><strong>Country:</strong> ${event.country || 'N/A'}</p>
           <p><strong>Location:</strong> ${event.location}</p>
           <p><strong>Expected Attendees:</strong> ${event.expectedAttendees ? event.expectedAttendees.toLocaleString() : 'N/A'}</p>
@@ -418,7 +419,7 @@ export function SaywhatFlagshipEvents({ permissions, autoOpenForm = false }: Say
           <p><strong>Budget:</strong> ${formatCurrency(event.budget)}</p>
           ${event.actualCost ? `<p><strong>Actual Cost:</strong> ${formatCurrency(event.actualCost)}</p>` : ''}
           <p><strong>Organizer:</strong> ${getOrganizerName(event.organizer)}</p>
-          <p><strong>Created:</strong> ${new Date(event.createdAt).toLocaleDateString()}</p>
+          <p><strong>Created:</strong> ${formatDisplayDate(event.createdAt)}</p>
         </div>
       `
       
@@ -996,10 +997,10 @@ export function SaywhatFlagshipEvents({ permissions, autoOpenForm = false }: Say
                     <div className="flex items-center text-sm text-gray-700 bg-gray-50 p-3 rounded-lg">
                       <CalendarDaysIcon className="h-6 w-6 mr-3 text-orange-500" />
                       <div>
-                        <span className="font-semibold">{new Date(event.startDate).toLocaleDateString()}</span>
+                        <span className="font-semibold">{formatDisplayDate(event.startDate)}</span>
                         {event.startTime && <span className="ml-2 text-gray-500">at {event.startTime}</span>}
                         {event.endDate !== event.startDate && (
-                          <span className="ml-2 text-gray-500">- {new Date(event.endDate).toLocaleDateString()}</span>
+                          <span className="ml-2 text-gray-500">- {formatDisplayDate(event.endDate)}</span>
                         )}
                       </div>
                     </div>
@@ -1121,7 +1122,7 @@ export function SaywhatFlagshipEvents({ permissions, autoOpenForm = false }: Say
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-gray-600 mb-3">
                               <div className="flex items-center">
                                 <CalendarDaysIcon className="h-4 w-4 mr-2 text-gray-400" />
-                                <span>{new Date(event.startDate).toLocaleDateString()}</span>
+                                <span>{formatDisplayDate(event.startDate)}</span>
                                 {event.startTime && <span className="ml-1">({event.startTime})</span>}
                               </div>
                               
@@ -1912,10 +1913,10 @@ export function SaywhatFlagshipEvents({ permissions, autoOpenForm = false }: Say
                     Date & Time
                   </h3>
                   <div className="space-y-2">
-                    <p><strong>Start:</strong> {new Date(selectedEvent.startDate).toLocaleDateString()}</p>
+                    <p><strong>Start:</strong> {formatDisplayDate(selectedEvent.startDate)}</p>
                     {selectedEvent.startTime && <p><strong>Time:</strong> {selectedEvent.startTime}</p>}
                     {selectedEvent.endDate !== selectedEvent.startDate && (
-                      <p><strong>End:</strong> {new Date(selectedEvent.endDate).toLocaleDateString()}</p>
+                      <p><strong>End:</strong> {formatDisplayDate(selectedEvent.endDate)}</p>
                     )}
                     {selectedEvent.endTime && <p><strong>End Time:</strong> {selectedEvent.endTime}</p>}
                   </div>

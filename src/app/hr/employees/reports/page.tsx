@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { useSession } from "next-auth/react"
@@ -589,7 +590,7 @@ export default function EmployeeReports() {
         emp.departmentInfo?.name || emp.department || "",
         emp.position || "",
         emp.status || "",
-        emp.hireDate ? new Date(emp.hireDate).toLocaleDateString() : "",
+        emp.hireDate ? formatDisplayDate(emp.hireDate) : "",
         emp.gender || "",
         emp.skills || "",
         emp.accessLevel || ""

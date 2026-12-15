@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect } from "react"
@@ -388,7 +389,7 @@ export default function BulkReviewPage() {
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      <div>{new Date(appraisal.dueDate).toLocaleDateString()}</div>
+                      <div>{formatDisplayDate(appraisal.dueDate)}</div>
                       {appraisal.status === 'overdue' && (
                         <div className="text-red-600 text-xs">Overdue</div>
                       )}

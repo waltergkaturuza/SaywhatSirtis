@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
@@ -696,7 +697,7 @@ export default function PublicFormPage() {
                            '⏳ Pending'}
                         </span>
                         <span className="text-xs text-gray-600">
-                          {new Date(submission.createdAt).toLocaleString()}
+                          {formatDisplayDateTime(submission.createdAt)}
                         </span>
                       </div>
                       {submission.error && (

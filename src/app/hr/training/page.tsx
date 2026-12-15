@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect } from "react"
@@ -522,7 +523,7 @@ export default function TrainingPage() {
 
                           <div className="pt-3 border-t border-gray-100 flex justify-between items-center">
                             <div className="text-sm text-gray-500">
-                              {program.startDate && new Date(program.startDate).toLocaleDateString()}
+                              {program.startDate && formatDisplayDate(program.startDate)}
                             </div>
                             <div className="flex items-center space-x-2">
                               <button 

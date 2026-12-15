@@ -1,4 +1,5 @@
 "use client";
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
@@ -350,7 +351,7 @@ export default function TeamsIntegrationPage() {
                           </p>
                           <p className="text-sm text-gray-500 flex items-center">
                             <CalendarIcon className="h-4 w-4 mr-1" />
-                            {new Date(file.modifiedDateTime).toLocaleDateString()}
+                            {formatDisplayDate(file.modifiedDateTime)}
                           </p>
                         </div>
                       </div>

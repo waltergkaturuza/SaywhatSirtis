@@ -1,4 +1,5 @@
 "use client";
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
@@ -309,7 +310,7 @@ export default function EmployeeProfilePage() {
           id: plan.id,
           planTitle: plan.planTitle || plan.title || 'Untitled Plan',
           planYear: plan.planYear || new Date(plan.createdAt || Date.now()).getFullYear(),
-          planPeriod: plan.planPeriod || (plan.startDate && plan.endDate ? `${new Date(plan.startDate).toLocaleDateString()} - ${new Date(plan.endDate).toLocaleDateString()}` : 'N/A'),
+          planPeriod: plan.planPeriod || (plan.startDate && plan.endDate ? `${formatDisplayDate(plan.startDate)} - ${formatDisplayDate(plan.endDate)}` : 'N/A'),
           startDate: plan.startDate,
           endDate: plan.endDate,
           status: plan.status || 'draft',
@@ -353,7 +354,7 @@ export default function EmployeeProfilePage() {
                 try {
                   const parsed = JSON.parse(appraisal.reviewPeriod);
                   if (parsed.startDate && parsed.endDate) {
-                    reviewPeriodText = `${new Date(parsed.startDate).toLocaleDateString()} - ${new Date(parsed.endDate).toLocaleDateString()}`;
+                    reviewPeriodText = `${formatDisplayDate(parsed.startDate)} - ${formatDisplayDate(parsed.endDate)}`;
                   } else {
                     reviewPeriodText = appraisal.reviewPeriod;
                   }
@@ -361,7 +362,7 @@ export default function EmployeeProfilePage() {
                   reviewPeriodText = appraisal.reviewPeriod;
                 }
               } else if (appraisal.reviewPeriod.startDate && appraisal.reviewPeriod.endDate) {
-                reviewPeriodText = `${new Date(appraisal.reviewPeriod.startDate).toLocaleDateString()} - ${new Date(appraisal.reviewPeriod.endDate).toLocaleDateString()}`;
+                reviewPeriodText = `${formatDisplayDate(appraisal.reviewPeriod.startDate)} - ${formatDisplayDate(appraisal.reviewPeriod.endDate)}`;
               }
             }
             
@@ -696,11 +697,11 @@ export default function EmployeeProfilePage() {
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
                     {[
                       ['Employee ID', profile.employeeId],
-                      ['Start Date', profile.startDate ? new Date(profile.startDate).toLocaleDateString() : '14/9/2025'],
+                      ['Start Date', profile.startDate ? formatDisplayDate(profile.startDate) : '14/9/2025'],
                       ['Position', profile.position || 'System Administrator'],
                       ['Status', 'Active'],
                       ['Department', profile.departmentName || 'Unassigned'],
-                      ['Date of Birth', profile.dateOfBirth ? new Date(profile.dateOfBirth).toLocaleDateString() : 'Not provided'],
+                      ['Date of Birth', profile.dateOfBirth ? formatDisplayDate(profile.dateOfBirth) : 'Not provided'],
                     ].map(([label, value]) => (
                       <div key={label} className="flex items-baseline justify-between gap-3 border-b border-gray-100 py-1.5">
                         <dt className="text-xs text-gray-500">{label}</dt>
@@ -1188,7 +1189,7 @@ export default function EmployeeProfilePage() {
                                   <td className="px-4 py-4 whitespace-nowrap">
                                     <div className="text-sm text-gray-900">
                                       {plan.startDate && plan.endDate
-                                        ? `${new Date(plan.startDate).toLocaleDateString()} - ${new Date(plan.endDate).toLocaleDateString()}`
+                                        ? `${formatDisplayDate(plan.startDate)} - ${formatDisplayDate(plan.endDate)}`
                                         : (plan.planPeriod && typeof plan.planPeriod === 'string' && plan.planPeriod.includes('-')
                                             ? plan.planPeriod
                                             : plan.planPeriod || 'N/A')}
@@ -1221,7 +1222,7 @@ export default function EmployeeProfilePage() {
                                       </span>
                                       {plan.supervisorApprovedAt && (
                                         <span className="text-xs text-gray-500">
-                                          {new Date(plan.supervisorApprovedAt).toLocaleDateString()}
+                                          {formatDisplayDate(plan.supervisorApprovedAt)}
                                         </span>
                                       )}
                                     </div>
@@ -1237,7 +1238,7 @@ export default function EmployeeProfilePage() {
                                       </span>
                                       {plan.reviewerApprovedAt && (
                                         <span className="text-xs text-gray-500">
-                                          {new Date(plan.reviewerApprovedAt).toLocaleDateString()}
+                                          {formatDisplayDate(plan.reviewerApprovedAt)}
                                         </span>
                                       )}
                                     </div>
@@ -1246,8 +1247,8 @@ export default function EmployeeProfilePage() {
                                     <div className="text-sm text-gray-900">
                                       {plan.status !== 'draft' 
                                         ? (plan.submittedAt 
-                                            ? new Date(plan.submittedAt).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })
-                                            : (plan.updatedAt ? new Date(plan.updatedAt).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Submitted'))
+                                            ? formatDisplayDate(plan.submittedAt)
+                                            : (plan.updatedAt ? formatDisplayDate(plan.updatedAt) : 'Submitted'))
                                         : 'Not submitted'}
                                     </div>
                                   </td>
@@ -1393,7 +1394,7 @@ export default function EmployeeProfilePage() {
                                       </span>
                                       {appraisal.supervisorApprovedAt && (
                                         <span className="text-xs text-gray-500">
-                                          {new Date(appraisal.supervisorApprovedAt).toLocaleDateString()}
+                                          {formatDisplayDate(appraisal.supervisorApprovedAt)}
                                         </span>
                                       )}
                                     </div>
@@ -1409,7 +1410,7 @@ export default function EmployeeProfilePage() {
                                       </span>
                                       {appraisal.reviewerApprovedAt && (
                                         <span className="text-xs text-gray-500">
-                                          {new Date(appraisal.reviewerApprovedAt).toLocaleDateString()}
+                                          {formatDisplayDate(appraisal.reviewerApprovedAt)}
                                         </span>
                                       )}
                                     </div>
@@ -1418,15 +1419,15 @@ export default function EmployeeProfilePage() {
                                     <div className="text-sm text-gray-900">
                                       {appraisal.status === 'submitted' || appraisal.status === 'approved' || appraisal.status === 'supervisor_approved' || appraisal.status === 'reviewer_assessment' || appraisal.status === 'completed' || appraisal.status === 'supervisor_review'
                                         ? (appraisal.submittedAt 
-                                            ? new Date(appraisal.submittedAt).toLocaleDateString() 
-                                            : (appraisal.updatedAt ? new Date(appraisal.updatedAt).toLocaleDateString() : 'Submitted'))
+                                            ? formatDisplayDate(appraisal.submittedAt) 
+                                            : (appraisal.updatedAt ? formatDisplayDate(appraisal.updatedAt) : 'Submitted'))
                                         : 'Not submitted'}
                                     </div>
                                   </td>
                                   <td className="px-4 py-4 whitespace-nowrap">
                                     <div className="text-sm text-gray-900">
                                       {appraisal.createdAt
-                                        ? new Date(appraisal.createdAt).toLocaleDateString()
+                                        ? formatDisplayDate(appraisal.createdAt)
                                         : 'N/A'}
                                     </div>
                                   </td>

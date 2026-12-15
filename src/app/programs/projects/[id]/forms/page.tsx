@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState } from "react"
@@ -312,7 +313,7 @@ export default function ProjectFormsPage() {
                           <span className="font-medium">Submissions:</span> {form.submissions.toLocaleString()}
                         </div>
                         <div>
-                          <span className="font-medium">Last Sync:</span> {new Date(form.lastSync).toLocaleDateString()}
+                          <span className="font-medium">Last Sync:</span> {formatDisplayDate(form.lastSync)}
                         </div>
                         <div>
                           <span className="font-medium">Indicators:</span> {form.indicators.length}

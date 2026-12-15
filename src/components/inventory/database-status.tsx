@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayTime } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 
@@ -25,7 +26,7 @@ export function DatabaseStatusIndicator() {
         setStatus({
           connected: true,
           recordCount: data.pagination?.totalAssets || data.assets?.length || 0,
-          lastSync: new Date().toLocaleTimeString(),
+          lastSync: formatDisplayTime(new Date()),
           mode: 'database'
         })
       } else {

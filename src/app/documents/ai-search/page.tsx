@@ -1,4 +1,5 @@
 "use client";
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from "react";
 import { ModulePage } from "@/components/layout/enhanced-layout";
@@ -392,7 +393,7 @@ export default function AISearchPage() {
                         
                         <div className="flex items-center space-x-6 text-sm text-gray-500 mb-4">
                           <span>{result.fileType} • {result.size}</span>
-                          <span>{new Date(result.uploadDate).toLocaleDateString()}</span>
+                          <span>{formatDisplayDate(result.uploadDate)}</span>
                           <span>{result.category}</span>
                         </div>
 

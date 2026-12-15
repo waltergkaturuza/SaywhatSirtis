@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import { 
@@ -408,7 +409,7 @@ export function LocationTracking({ assets, permissions }: LocationTrackingProps)
                     {update.source}
                   </span>
                   <p className="text-sm mt-2">
-                    {new Date(update.timestamp).toLocaleString()}
+                    {formatDisplayDateTime(update.timestamp)}
                   </p>
                   <Button
                     size="sm"
@@ -460,7 +461,7 @@ export function LocationTracking({ assets, permissions }: LocationTrackingProps)
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-gray-600">
-                    {new Date(alert.timestamp).toLocaleString()}
+                    {formatDisplayDateTime(alert.timestamp)}
                   </p>
                   {!alert.acknowledged && (
                     <Button
@@ -505,7 +506,7 @@ export function LocationTracking({ assets, permissions }: LocationTrackingProps)
                     <div className="flex items-center space-x-4 mt-2 text-sm text-gray-500">
                       {device.batteryLevel && <span>Battery: {device.batteryLevel}%</span>}
                       {device.signalStrength && <span>Signal: {device.signalStrength}%</span>}
-                      <span>Last Update: {new Date(device.lastUpdate).toLocaleString()}</span>
+                      <span>Last Update: {formatDisplayDateTime(device.lastUpdate)}</span>
                     </div>
                   </div>
                 </div>

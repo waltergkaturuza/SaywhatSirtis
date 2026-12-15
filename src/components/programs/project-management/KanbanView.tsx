@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import React, { useState } from "react"
 import { 
   PlusIcon, 
@@ -76,10 +77,7 @@ const KanbanView: React.FC<KanbanViewProps> = ({
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric'
-    })
+    return formatDisplayDate(dateString)
   }
 
   const handleDragStart = (e: React.DragEvent, projectId: string) => {

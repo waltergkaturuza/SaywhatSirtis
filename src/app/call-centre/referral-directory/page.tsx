@@ -4,6 +4,7 @@ import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useSession } from "next-auth/react"
 import Link from "next/link"
+import { formatDisplayDate, formatDisplayDateTime } from '@/lib/display-date'
 import {
   MagnifyingGlassIcon,
   FunnelIcon,
@@ -756,7 +757,7 @@ export default function ReferralDirectoryPage() {
                         </span>
                       </td>
                       <td className="max-w-0 overflow-hidden px-3 py-2">
-                        <div className="truncate text-xs text-gray-500">{new Date(referral.createdAt).toLocaleDateString()}</div>
+                        <div className="truncate text-xs text-gray-500">{formatDisplayDate(referral.createdAt)}</div>
                       </td>
                       <td className="max-w-0 overflow-hidden px-3 py-2 text-right">
                         <button
@@ -785,7 +786,7 @@ export default function ReferralDirectoryPage() {
                 <h2 id="referral-view-title" className="truncate text-lg font-semibold text-gray-900">{viewing.referralNumber}</h2>
                 <p className="text-sm text-gray-500">
                   {viewing.source === "CALL" ? "Recorded from the call record" : "Created with the referral form"}
-                  {viewing.createdByName ? ` by ${viewing.createdByName}` : ""} on {new Date(viewing.createdAt).toLocaleDateString()}
+                  {viewing.createdByName ? ` by ${viewing.createdByName}` : ""} on {formatDisplayDate(viewing.createdAt)}
                 </p>
               </div>
               <button type="button" onClick={() => setViewing(null)} className="rounded-lg p-1 text-gray-500 hover:bg-gray-100" aria-label="Close">
@@ -836,7 +837,7 @@ export default function ReferralDirectoryPage() {
                   <p className="mt-2 text-sm text-gray-700"><span className="text-gray-500">Services:</span> {viewing.servicesRequested}</p>
                 )}
                 {viewing.followUpDate && (
-                  <p className="mt-1 text-sm text-gray-700"><span className="text-gray-500">Follow-up:</span> {new Date(viewing.followUpDate).toLocaleDateString()}</p>
+                  <p className="mt-1 text-sm text-gray-700"><span className="text-gray-500">Follow-up:</span> {formatDisplayDate(viewing.followUpDate)}</p>
                 )}
                 {viewing.notes && (
                   <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700"><span className="text-gray-500">Notes:</span> {viewing.notes}</p>
@@ -853,7 +854,7 @@ export default function ReferralDirectoryPage() {
                   <h3 className="text-sm font-semibold text-gray-900">{viewing.isCase ? "Case" : "Call"}</h3>
                   <p className="mt-1 text-sm text-gray-800">{viewing.caseNumber}</p>
                   {viewing.assignedOfficer && <p className="text-xs text-gray-600">Assigned to {viewing.assignedOfficer}</p>}
-                  {viewing.caseUpdatedAt && <p className="text-xs text-gray-600">Last updated {new Date(viewing.caseUpdatedAt).toLocaleString()}</p>}
+                  {viewing.caseUpdatedAt && <p className="text-xs text-gray-600">Last updated {formatDisplayDateTime(viewing.caseUpdatedAt)}</p>}
                 </section>
               )}
             </div>

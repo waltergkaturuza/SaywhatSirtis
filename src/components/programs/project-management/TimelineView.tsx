@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import React, { useState, useMemo } from "react"
 import { 
   ChevronLeftIcon, 
@@ -121,7 +122,7 @@ const TimelineView: React.FC<TimelineViewProps> = ({
       case 'year':
         return date.toLocaleDateString('en-US', { month: 'short' })
       default:
-        return date.toLocaleDateString()
+        return formatDisplayDate(date)
     }
   }
 
@@ -411,7 +412,7 @@ const TimelineView: React.FC<TimelineViewProps> = ({
                 <div className="mt-3">
                   <span className="text-gray-600 text-sm">Timeline:</span>
                   <div className="text-sm">
-                    {new Date(project.startDate).toLocaleDateString()} - {new Date(project.endDate).toLocaleDateString()}
+                    {formatDisplayDate(project.startDate)} - {formatDisplayDate(project.endDate)}
                   </div>
                 </div>
               </div>

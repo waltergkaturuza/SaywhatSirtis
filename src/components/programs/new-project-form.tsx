@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayTime } from '@/lib/display-date'
 
 import { useState, useEffect, useMemo, useCallback } from 'react'
 import { Combobox } from '@headlessui/react'
@@ -1200,7 +1201,7 @@ export function NewProjectForm({ onCancel, onSuccess }: NewProjectFormProps) {
             )}
             {lastSaved && !isDraftSaving && !draftSaved && (
               <span className="text-gray-500">
-                Last saved: {lastSaved.toLocaleTimeString()}
+                Last saved: {formatDisplayTime(lastSaved)}
               </span>
             )}
           </div>

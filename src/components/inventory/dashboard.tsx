@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import React from 'react'
 import {
@@ -123,7 +124,7 @@ export const InventoryDashboard: React.FC<DashboardProps> = ({
                     <div>
                       <p className="text-sm font-medium">{alert.message}</p>
                       {alert.dueDate && (
-                        <p className="text-xs opacity-75">Due: {new Date(alert.dueDate).toLocaleDateString()}</p>
+                        <p className="text-xs opacity-75">Due: {formatDisplayDate(alert.dueDate)}</p>
                       )}
                     </div>
                     <button

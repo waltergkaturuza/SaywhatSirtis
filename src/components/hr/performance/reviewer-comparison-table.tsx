@@ -1,4 +1,5 @@
 'use client'
+import { formatDisplayDate } from '@/lib/display-date'
 
 import React, { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -248,7 +249,7 @@ export function ReviewerComparisonTable({
                 <span className="text-gray-600">Review Period:</span>
                 <span className="ml-2 font-medium text-gray-900">
                   {appraisal.reviewPeriod.startDate && appraisal.reviewPeriod.endDate
-                    ? `${new Date(appraisal.reviewPeriod.startDate).toLocaleDateString()} - ${new Date(appraisal.reviewPeriod.endDate).toLocaleDateString()}`
+                    ? `${formatDisplayDate(appraisal.reviewPeriod.startDate)} - ${formatDisplayDate(appraisal.reviewPeriod.endDate)}`
                     : 'N/A'}
                 </span>
               </div>

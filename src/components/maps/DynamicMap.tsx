@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useEffect, useState } from 'react'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
@@ -102,7 +103,7 @@ export default function DynamicMap({ submissions }: DynamicMapProps) {
             <div className="p-2">
               <h3 className="font-semibold text-gray-900 mb-2">{submission.formName}</h3>
               <div className="space-y-1 text-sm">
-                <p><strong>Submitted:</strong> {new Date(submission.submittedAt).toLocaleDateString()}</p>
+                <p><strong>Submitted:</strong> {formatDisplayDate(submission.submittedAt)}</p>
                 <p><strong>By:</strong> {submission.submittedBy}</p>
                 <p><strong>Coordinates:</strong> {submission.latitude.toFixed(6)}, {submission.longitude.toFixed(6)}</p>
                 {submission.accuracy && (

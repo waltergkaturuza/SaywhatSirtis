@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect } from "react"
@@ -313,10 +314,10 @@ export default function ProjectDetailPage() {
               <CalendarIcon className="h-5 w-5 text-gray-400 mr-2" />
               <div>
                 <div className="text-sm font-medium text-gray-900">
-                  {new Date(project.startDate).toLocaleDateString()}
+                  {formatDisplayDate(project.startDate)}
                 </div>
                 <div className="text-sm text-gray-500">
-                  to {new Date(project.endDate).toLocaleDateString()}
+                  to {formatDisplayDate(project.endDate)}
                 </div>
               </div>
             </div>
@@ -492,11 +493,11 @@ export default function ProjectDetailPage() {
         <div className="bg-gray-50 rounded-lg border p-4">
           <div className="flex justify-between text-sm text-gray-600">
             <div>
-              <span className="font-medium">Created:</span> {new Date(project.createdAt || '').toLocaleDateString()}
+              <span className="font-medium">Created:</span> {formatDisplayDate(project.createdAt || '')}
             </div>
             {project.updatedAt && (
               <div>
-                <span className="font-medium">Last Updated:</span> {new Date(project.updatedAt).toLocaleDateString()}
+                <span className="font-medium">Last Updated:</span> {formatDisplayDate(project.updatedAt)}
               </div>
             )}
           </div>

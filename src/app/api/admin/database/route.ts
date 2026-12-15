@@ -1,3 +1,4 @@
+import { formatDisplayDateTime } from '@/lib/display-date'
 import { after, NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -372,7 +373,7 @@ function buildHealth(
     {
       name: 'Latest backup',
       ok: Boolean(latestBackup),
-      detail: latestBackup?.createdAt ? new Date(latestBackup.createdAt).toLocaleString() : 'None yet',
+      detail: latestBackup?.createdAt ? formatDisplayDateTime(latestBackup.createdAt) : 'None yet',
     },
   ]
   return {

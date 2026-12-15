@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto'
 import { prisma } from '@/lib/db-connection'
+import { formatDisplayDate } from '@/lib/display-date'
 
 export type CaseChange = {
   from: string
@@ -26,7 +27,7 @@ export function caseDateKey(value: unknown) {
   if (!value) return ''
   const date = value instanceof Date ? value : new Date(String(value))
   if (Number.isNaN(date.getTime())) return text(value)
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Harare' }).format(date)
+  return formatDisplayDate(date)
 }
 
 export function trackChange(

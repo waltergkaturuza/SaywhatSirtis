@@ -1,4 +1,5 @@
 'use client'
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import React, { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -1207,7 +1208,7 @@ function CreateAppraisalContent() {
                               <div>
                                 <p className="text-sm font-semibold text-gray-900">{comment.name}</p>
                                 <p className="text-xs text-gray-500">
-                                  {new Date(comment.timestamp).toLocaleDateString()} at {new Date(comment.timestamp).toLocaleTimeString()}
+                                  {formatDisplayDateTime(comment.timestamp)}
                                 </p>
                               </div>
                             </div>
@@ -1398,7 +1399,7 @@ function CreateAppraisalContent() {
                               <div>
                                 <p className="text-sm font-semibold text-gray-900">{comment.name}</p>
                                 <p className="text-xs text-gray-500">
-                                  {new Date(comment.timestamp).toLocaleDateString()} at {new Date(comment.timestamp).toLocaleTimeString()}
+                                  {formatDisplayDateTime(comment.timestamp)}
                                 </p>
                               </div>
                             </div>

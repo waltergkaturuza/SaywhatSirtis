@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import {
@@ -452,11 +453,11 @@ export function WorkBreakdownStructure({ permissions, selectedProject, onProject
                 <dl className="space-y-2 text-sm">
                   <div>
                     <dt className="text-gray-500">Start Date:</dt>
-                    <dd className="text-gray-900">{new Date(node.startDate).toLocaleDateString()}</dd>
+                    <dd className="text-gray-900">{formatDisplayDate(node.startDate)}</dd>
                   </div>
                   <div>
                     <dt className="text-gray-500">End Date:</dt>
-                    <dd className="text-gray-900">{new Date(node.endDate).toLocaleDateString()}</dd>
+                    <dd className="text-gray-900">{formatDisplayDate(node.endDate)}</dd>
                   </div>
                   <div>
                     <dt className="text-gray-500">Duration:</dt>

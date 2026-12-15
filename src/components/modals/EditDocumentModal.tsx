@@ -1,4 +1,5 @@
 'use client';
+import { formatDisplayDate } from '@/lib/display-date'
 
 import React, { useState, useEffect, Fragment } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
@@ -414,7 +415,7 @@ export default function EditDocumentModal({ isOpen, onClose, documentId, onSave 
                               <div className="flex items-center text-sm text-gray-600">
                                 <CloudArrowUpIcon className="h-4 w-4 mr-2 flex-shrink-0" />
                                 <span className="font-medium">Uploaded:</span>
-                                <span className="ml-2">{document?.uploadDate ? new Date(document.uploadDate).toLocaleDateString() : 'Unknown'}</span>
+                                <span className="ml-2">{document?.uploadDate ? formatDisplayDate(document.uploadDate) : 'Unknown'}</span>
                               </div>
                             </div>
                           </div>

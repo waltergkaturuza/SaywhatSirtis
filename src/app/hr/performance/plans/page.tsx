@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect, Suspense } from "react"
@@ -952,9 +953,9 @@ function PerformancePlansContent() {
                             <div className="truncate text-sm text-gray-700" title={plan.planTitle || 'Annual Plan'}>{plan.planTitle || 'Annual Plan'}</div>
                           </td>
                           <td className="max-w-0 px-2 py-2 overflow-hidden">
-                            <div className="truncate text-sm text-gray-700" title={plan.startDate && plan.endDate ? `${new Date(plan.startDate).toLocaleDateString()} - ${new Date(plan.endDate).toLocaleDateString()}` : `Year ${plan.planYear}`}>
+                            <div className="truncate text-sm text-gray-700" title={plan.startDate && plan.endDate ? `${formatDisplayDate(plan.startDate)} - ${formatDisplayDate(plan.endDate)}` : `Year ${plan.planYear}`}>
                               {plan.startDate && plan.endDate ? (
-                                `${new Date(plan.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${new Date(plan.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+                                `${formatDisplayDate(plan.startDate)} - ${formatDisplayDate(plan.endDate)}`
                               ) : (
                                 `Year ${plan.planYear}`
                               )}
@@ -993,8 +994,8 @@ function PerformancePlansContent() {
                             </div>
                           </td>
                           <td className="max-w-0 px-2 py-2 overflow-hidden">
-                            <div className="truncate text-xs text-gray-500" title={new Date(plan.lastUpdated).toLocaleDateString()}>
-                              {new Date(plan.lastUpdated).toLocaleDateString()}
+                            <div className="truncate text-xs text-gray-500" title={formatDisplayDate(plan.lastUpdated)}>
+                              {formatDisplayDate(plan.lastUpdated)}
                             </div>
                           </td>
                           <td className="max-w-0 px-1 py-2 overflow-hidden text-right text-sm">

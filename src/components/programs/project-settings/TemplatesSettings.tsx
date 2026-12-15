@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import React, { useState } from "react"
 import { PlusIcon, PencilIcon, TrashIcon, DocumentTextIcon } from "@heroicons/react/24/outline"
 
@@ -150,8 +151,8 @@ const TemplatesSettings: React.FC<TemplatesSettingsProps> = ({
               
               <div className="text-xs text-gray-500 space-y-1">
                 <div>Fields: {template.fields.length}</div>
-                <div>Created: {new Date(template.createdAt).toLocaleDateString()}</div>
-                <div>Last Modified: {new Date(template.lastModified).toLocaleDateString()}</div>
+                <div>Created: {formatDisplayDate(template.createdAt)}</div>
+                <div>Last Modified: {formatDisplayDate(template.lastModified)}</div>
               </div>
             </div>
           </div>

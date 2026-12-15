@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime, formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react'
 import { 
@@ -782,7 +783,7 @@ export default function AccountabilityFeedback() {
                           </span>
                           <span>Project: {feedback.project}</span>
                           {feedback.location && <span>Location: {feedback.location}</span>}
-                          <span>Submitted: {new Date(feedback.submittedAt).toLocaleDateString()}</span>
+                          <span>Submitted: {formatDisplayDate(feedback.submittedAt)}</span>
                           {feedback.isAnonymous ? (
                             <span className="flex items-center space-x-1 text-orange-600">
                               <EyeSlashIcon className="h-4 w-4" />
@@ -813,7 +814,7 @@ export default function AccountabilityFeedback() {
                             <h5 className="font-medium text-blue-900 mb-2">Latest Response:</h5>
                             <p className="text-sm text-blue-800">{feedback.responses[feedback.responses.length - 1].message}</p>
                             <p className="text-xs text-blue-600 mt-1">
-                              By {feedback.responses[feedback.responses.length - 1].respondedBy} on {new Date(feedback.responses[feedback.responses.length - 1].respondedAt).toLocaleString()}
+                              By {feedback.responses[feedback.responses.length - 1].respondedBy} on {formatDisplayDateTime(feedback.responses[feedback.responses.length - 1].respondedAt)}
                             </p>
                           </div>
                         )}

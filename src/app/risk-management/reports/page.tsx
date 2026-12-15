@@ -1,4 +1,5 @@
 'use client'
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
@@ -136,13 +137,7 @@ export default function RiskReportsPage() {
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
+    return formatDisplayDateTime(dateString)
   }
 
   if (loading) {

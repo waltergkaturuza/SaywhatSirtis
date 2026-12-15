@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { ModulePage } from "@/components/layout/enhanced-layout";
+import { formatDisplayDate, formatDisplayDateTime } from '@/lib/display-date';
 import { 
   MagnifyingGlassIcon,
   PhoneIcon,
@@ -912,7 +913,7 @@ export default function AllCallsPage() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                               </svg>
                               <span className="text-xs text-saywhat-dark font-medium">
-                                {call.dateTime ? new Date(call.dateTime).toLocaleDateString() : 'N/A'}
+                                {call.dateTime ? formatDisplayDate(call.dateTime) : 'N/A'}
                               </span>
                             </div>
                             <div className="flex items-center gap-2 pl-3">
@@ -1131,7 +1132,7 @@ export default function AllCallsPage() {
                   </div>
                   <div>
                     <span className="font-medium text-gray-600">Date & Time:</span>
-                    <span className="ml-2 text-saywhat-dark">{new Date(selectedCall.dateTime).toLocaleString()}</span>
+                    <span className="ml-2 text-saywhat-dark">{formatDisplayDateTime(selectedCall.dateTime)}</span>
                   </div>
                   <div>
                     <span className="font-medium text-gray-600">Duration:</span>
@@ -1213,7 +1214,7 @@ export default function AllCallsPage() {
                                 : `Call ${item.callNumber || 'Open call'}`}
                             </span>
                             <span className="mt-0.5 block text-gray-600">
-                              {[item.person, item.purpose, item.status, item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ''].filter(Boolean).join(' · ')}
+                              {[item.person, item.purpose, item.status, item.createdAt ? formatDisplayDate(item.createdAt) : ''].filter(Boolean).join(' · ')}
                             </span>
                           </span>
                           <span className="shrink-0 font-semibold text-orange-700">Open</span>

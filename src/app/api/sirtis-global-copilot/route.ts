@@ -1,3 +1,4 @@
+import { formatDisplayDateTime } from '@/lib/display-date'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -87,7 +88,7 @@ Current Context:
 - User: ${context.userName} (${context.department})
 - Module: ${context.currentPage}
 - Path: ${context.currentPath}
-- Time: ${new Date(context.timestamp).toLocaleString()}
+- Time: ${formatDisplayDateTime(context.timestamp)}
 
 Instructions:
 - Be helpful, professional, and concise

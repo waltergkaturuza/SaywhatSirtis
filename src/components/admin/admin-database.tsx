@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime, formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react'
 import { 
@@ -330,7 +331,7 @@ export function AdminDatabase({ className = '' }: AdminDatabaseProps) {
                       </div>
                       <div className="text-right">
                         <p className="text-xs text-gray-500">
-                          {new Date(activity.timestamp).toLocaleString()}
+                          {formatDisplayDateTime(activity.timestamp)}
                         </p>
                       </div>
                     </div>
@@ -382,7 +383,7 @@ export function AdminDatabase({ className = '' }: AdminDatabaseProps) {
                             {table.size}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {table.lastModified ? new Date(table.lastModified).toLocaleString() : 'Not recorded'}
+                            {table.lastModified ? formatDisplayDateTime(table.lastModified) : 'Not recorded'}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <button
@@ -422,7 +423,7 @@ export function AdminDatabase({ className = '' }: AdminDatabaseProps) {
                   Checked every day at 02:00 UTC. A weekly backup runs on the selected day, and a missed run is taken on the next check. Files are kept in the documents container.
                 </p>
                 <p className="mt-1 text-sm text-gray-700">
-                  Last automatic backup: {schedule.lastSuccessAt ? new Date(schedule.lastSuccessAt).toLocaleString() : 'never'}
+                  Last automatic backup: {schedule.lastSuccessAt ? formatDisplayDateTime(schedule.lastSuccessAt) : 'never'}
                 </p>
                 {schedule.lastError && (
                   <p className="mt-1 text-sm text-red-700">Last attempt failed: {schedule.lastError}</p>
@@ -518,7 +519,7 @@ export function AdminDatabase({ className = '' }: AdminDatabaseProps) {
                           {backup.size}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                          {new Date(backup.createdAt).toLocaleDateString()}
+                          {formatDisplayDate(backup.createdAt)}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
@@ -616,7 +617,7 @@ export function AdminDatabase({ className = '' }: AdminDatabaseProps) {
                             {migration.status}
                           </span>
                           <p className="text-xs text-gray-500">
-                            {new Date(migration.appliedAt).toLocaleDateString()}
+                            {formatDisplayDate(migration.appliedAt)}
                           </p>
                         </div>
                       </div>

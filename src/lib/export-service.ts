@@ -1,3 +1,4 @@
+import { formatDisplayDateTime, formatDisplayDate } from '@/lib/display-date'
 import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
 import * as XLSX from 'xlsx'
@@ -133,7 +134,7 @@ class ExportService {
 
     // Add timestamp
     if (options.includeTimestamp !== false) {
-      const timestamp = new Date().toLocaleString()
+      const timestamp = formatDisplayDateTime(new Date())
       pdf.setFontSize(10)
       pdf.setTextColor(100, 116, 139)
       pdf.text(`Generated: ${timestamp}`, margin, margin + 60)
@@ -294,7 +295,7 @@ class ExportService {
 
     pdf.setFontSize(9)
     pdf.setTextColor(100, 116, 139)
-    pdf.text(`Generated: ${new Date().toLocaleString()}`, margin, y)
+    pdf.text(`Generated: ${formatDisplayDateTime(new Date())}`, margin, y)
     y += 8
 
     const display = (value: unknown): string => {
@@ -309,7 +310,7 @@ class ExportService {
       if (!text) return ''
       const date = new Date(text)
       if (Number.isNaN(date.getTime())) return text
-      return date.toLocaleDateString()
+      return formatDisplayDate(date)
     }
 
     const newPage = () => {
@@ -488,7 +489,7 @@ class ExportService {
     
     // Add timestamp
     if (options.includeTimestamp !== false) {
-      wsData.push([`Generated: ${new Date().toLocaleString()}`])
+      wsData.push([`Generated: ${formatDisplayDateTime(new Date())}`])
       wsData.push([]) // Empty row
     }
     
@@ -541,7 +542,7 @@ class ExportService {
     
     // Add timestamp
     if (options.includeTimestamp !== false) {
-      csvContent += `"Generated: ${new Date().toLocaleString()}"\n\n`
+      csvContent += `"Generated: ${formatDisplayDateTime(new Date())}"\n\n`
     }
     
     // Add headers
@@ -623,7 +624,7 @@ class ExportService {
 
       // Add timestamp
       if (options.includeTimestamp !== false) {
-        const timestamp = new Date().toLocaleString()
+        const timestamp = formatDisplayDateTime(new Date())
         pdf.setFontSize(10)
         pdf.setTextColor(100, 116, 139)
         pdf.text(`Generated: ${timestamp}`, margin, margin + 25)
@@ -695,7 +696,7 @@ class ExportService {
       pdf.setFont('helvetica', 'normal')
       pdf.setFontSize(9)
       pdf.setTextColor(100, 116, 139)
-      pdf.text(`Generated ${new Date().toLocaleString()}`, margin, y)
+      pdf.text(`Generated ${formatDisplayDateTime(new Date())}`, margin, y)
       y += 8
     }
 
@@ -731,7 +732,7 @@ class ExportService {
       columns.map(column => {
         const value = item[column]
         if (value instanceof Date) {
-          return value.toLocaleDateString()
+          return formatDisplayDate(value)
         }
         return value?.toString() || ''
       })

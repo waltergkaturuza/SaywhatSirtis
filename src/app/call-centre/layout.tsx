@@ -11,11 +11,11 @@ export default function CallCentreLayout({ children }: { children: React.ReactNo
   const isCaseRecord = /^\/call-centre\/cases\/[^/]+$/.test(pathname)
 
   if (isCaseRecord) {
-    return <div className="min-h-screen bg-gray-50">{children}</div>
+    return <div lang="en-GB" className="min-h-screen bg-gray-50">{children}</div>
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 lg:flex">
+    <div lang="en-GB" className="min-h-screen bg-gray-50 lg:flex">
       <CallCentreSidebar />
       <div className="min-w-0 flex-1">{children}</div>
     </div>

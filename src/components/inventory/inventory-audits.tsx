@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState } from "react"
 import {
@@ -124,11 +125,7 @@ export function InventoryAudits({ permissions }: InventoryAuditsProps) {
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    })
+    return formatDisplayDate(dateString)
   }
 
   return (

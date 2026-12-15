@@ -1,4 +1,5 @@
 'use client';
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
@@ -229,13 +230,7 @@ export default function DocumentViewPage() {
                 <div>
                   <p className="text-sm font-medium text-gray-900">Upload Date</p>
                   <p className="text-sm text-gray-600">
-                    {new Date(document.createdAt).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
+                    {formatDisplayDateTime(document.createdAt)}
                   </p>
                 </div>
               </div>
@@ -245,13 +240,7 @@ export default function DocumentViewPage() {
                 <div>
                   <p className="text-sm font-medium text-gray-900">Last Modified</p>
                   <p className="text-sm text-gray-600">
-                    {new Date(document.updatedAt).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit'
-                    })}
+                    {formatDisplayDateTime(document.updatedAt)}
                   </p>
                 </div>
               </div>

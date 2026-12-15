@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime, formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react'
 import { 
@@ -648,7 +649,7 @@ export function AdminUserManagement({ className = '' }: UserManagementProps) {
               {filteredUsers.map((user) => {
                 const fullName = `${user.firstName} ${user.lastName}`.trim()
                 const roleNames = user.roles.map(ur => ur.role.name).join(', ') || 'No roles assigned'
-                const lastLogin = user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'
+                const lastLogin = user.lastLogin ? formatDisplayDate(user.lastLogin) : 'Never'
                 return (
                 <tr key={user.id} className="hover:bg-gray-50">
                   <td className="max-w-0 px-2 py-2 overflow-hidden">
@@ -1055,13 +1056,13 @@ export function AdminUserManagement({ className = '' }: UserManagementProps) {
                     <div>
                       <label className="text-sm font-medium text-gray-700">Last Login</label>
                       <p className="text-sm text-gray-900">
-                        {selectedUser.lastLogin ? new Date(selectedUser.lastLogin).toLocaleString() : 'Never'}
+                        {selectedUser.lastLogin ? formatDisplayDateTime(selectedUser.lastLogin) : 'Never'}
                       </p>
                     </div>
                     <div>
                       <label className="text-sm font-medium text-gray-700">Created</label>
                       <p className="text-sm text-gray-900">
-                        {selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleString() : 'Unknown'}
+                        {selectedUser.createdAt ? formatDisplayDateTime(selectedUser.createdAt) : 'Unknown'}
                       </p>
                     </div>
                   </div>

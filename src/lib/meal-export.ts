@@ -1,3 +1,4 @@
+import { formatDisplayDateTime } from '@/lib/display-date'
 import { ParsedSubmission } from './meal-submission-parser'
 
 export interface ExportOptions {
@@ -250,7 +251,7 @@ export class MealExportService {
     </div>
 
     <div style="margin-top: 30px; padding: 15px; background: #f3f4f6; border-radius: 8px; text-align: center; color: #6b7280;">
-        <p>Generated on ${new Date().toLocaleString()}</p>
+        <p>Generated on ${formatDisplayDateTime(new Date())}</p>
         <p>MEAL System - SAYWHAT Organization</p>
     </div>
 </body>

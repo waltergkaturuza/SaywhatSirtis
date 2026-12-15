@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
@@ -75,7 +76,7 @@ export async function GET(req: NextRequest) {
       
       return {
         id: dataset.id,
-        name: `${dataset.form_name} - ${new Date(dataset.submitted_at).toLocaleDateString()}`,
+        name: `${dataset.form_name} - ${formatDisplayDate(dataset.submitted_at)}`,
         project: dataset.project_name || 'Unknown Project',
         version: `v${index + 1}.0`,
         lastUpdated: new Date(dataset.submitted_at).toISOString().split('T')[0],

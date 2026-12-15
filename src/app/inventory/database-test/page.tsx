@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 
@@ -287,7 +288,7 @@ export default function DatabaseTestPage() {
                       <div><strong>Type:</strong> {asset.category}</div>
                       <div><strong>Location:</strong> {asset.location}</div>
                       <div><strong>Value:</strong> ${asset.currentValue.toLocaleString()}</div>
-                      <div><strong>Created:</strong> {new Date(asset.createdAt).toLocaleDateString()}</div>
+                      <div><strong>Created:</strong> {formatDisplayDate(asset.createdAt)}</div>
                     </div>
                   </div>
                 ))

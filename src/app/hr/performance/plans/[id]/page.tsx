@@ -1,6 +1,7 @@
 
  "use client"
 
+import { formatDisplayDateTime, formatDisplayDate } from '@/lib/display-date'
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect, useRef } from "react"
 import { useParams, useRouter } from "next/navigation"
@@ -648,7 +649,7 @@ export default function ViewPlanPage() {
                   </label>
                   <input
                     type="text"
-                    value={formData.startDate ? new Date(formData.startDate).toLocaleDateString() : ''}
+                    value={formData.startDate ? formatDisplayDate(formData.startDate) : ''}
                     readOnly
                     className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gradient-to-r from-gray-50 to-gray-100 focus:outline-none shadow-sm"
                   />
@@ -661,7 +662,7 @@ export default function ViewPlanPage() {
                   </label>
                   <input
                     type="text"
-                    value={formData.endDate ? new Date(formData.endDate).toLocaleDateString() : ''}
+                    value={formData.endDate ? formatDisplayDate(formData.endDate) : ''}
                     readOnly
                     className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gradient-to-r from-gray-50 to-gray-100 focus:outline-none shadow-sm"
                   />
@@ -733,7 +734,7 @@ export default function ViewPlanPage() {
                         Target Date
                       </label>
                       <div className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-white shadow-sm">
-                        <p className="text-gray-900">{responsibility.targetDate ? new Date(responsibility.targetDate).toLocaleDateString() : 'N/A'}</p>
+                        <p className="text-gray-900">{responsibility.targetDate ? formatDisplayDate(responsibility.targetDate) : 'N/A'}</p>
                       </div>
                     </div>
 
@@ -1380,7 +1381,7 @@ export default function ViewPlanPage() {
                             <div className="flex items-center space-x-2">
                               <span className="text-sm font-semibold text-gray-900">{comment.name || 'Supervisor'}</span>
                               <span className="text-xs text-gray-500">
-                                {comment.timestamp ? new Date(comment.timestamp).toLocaleString() : ''}
+                                {comment.timestamp ? formatDisplayDateTime(comment.timestamp) : ''}
                               </span>
                             </div>
                             <span className={`px-2 py-1 text-xs font-medium rounded ${
@@ -1410,7 +1411,7 @@ export default function ViewPlanPage() {
                             <div className="flex items-center space-x-2">
                               <span className="text-sm font-semibold text-gray-900">{comment.name || 'Reviewer'}</span>
                               <span className="text-xs text-gray-500">
-                                {comment.timestamp ? new Date(comment.timestamp).toLocaleString() : ''}
+                                {comment.timestamp ? formatDisplayDateTime(comment.timestamp) : ''}
                               </span>
                             </div>
                             <span className={`px-2 py-1 text-xs font-medium rounded ${
@@ -1453,7 +1454,7 @@ export default function ViewPlanPage() {
                   </div>
                   {plan.supervisorApprovedAt && (
                     <p className="text-xs text-gray-500">
-                      Approved: {new Date(plan.supervisorApprovedAt).toLocaleDateString()}
+                      Approved: {formatDisplayDate(plan.supervisorApprovedAt)}
                     </p>
                   )}
                 </div>
@@ -1474,7 +1475,7 @@ export default function ViewPlanPage() {
                   </div>
                   {plan.reviewerApprovedAt && (
                     <p className="text-xs text-gray-500">
-                      Approved: {new Date(plan.reviewerApprovedAt).toLocaleDateString()}
+                      Approved: {formatDisplayDate(plan.reviewerApprovedAt)}
                     </p>
                   )}
                 </div>
@@ -1521,7 +1522,7 @@ export default function ViewPlanPage() {
                           plan.reviewerApprovedAt
 
                         return submittedTimestamp
-                          ? new Date(submittedTimestamp).toLocaleDateString()
+                          ? formatDisplayDate(submittedTimestamp)
                           : 'Not submitted'
                       })()}
                     </p>
@@ -1540,7 +1541,7 @@ export default function ViewPlanPage() {
                           <div className="flex items-center space-x-2">
                             <span className="text-sm font-semibold text-gray-900">{comment.name || 'Supervisor'}</span>
                             <span className="text-xs text-gray-500">
-                              {comment.timestamp ? new Date(comment.timestamp).toLocaleString() : ''}
+                              {comment.timestamp ? formatDisplayDateTime(comment.timestamp) : ''}
                             </span>
                           </div>
                           <span className={`px-2 py-1 text-xs font-medium rounded ${
@@ -1571,7 +1572,7 @@ export default function ViewPlanPage() {
                     </div>
                     {plan.supervisorApprovedAt && (
                       <p className="text-sm text-green-700 mt-2">
-                        Approved on: {new Date(plan.supervisorApprovedAt).toLocaleString()}
+                        Approved on: {formatDisplayDateTime(plan.supervisorApprovedAt)}
                       </p>
                     )}
                   </div>
@@ -1668,7 +1669,7 @@ export default function ViewPlanPage() {
                           <div className="flex items-center space-x-2">
                             <span className="text-sm font-semibold text-gray-900">{comment.name || 'Reviewer'}</span>
                             <span className="text-xs text-gray-500">
-                              {comment.timestamp ? new Date(comment.timestamp).toLocaleString() : ''}
+                              {comment.timestamp ? formatDisplayDateTime(comment.timestamp) : ''}
                             </span>
                           </div>
                           <span className={`px-2 py-1 text-xs font-medium rounded ${

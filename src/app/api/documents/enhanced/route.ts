@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -348,7 +349,7 @@ async function getDashboardData(user: { id?: string; email?: string }) {
           type: doc.mimeType?.split('/')[1] || 'file',
           size: `${(doc.size / 1024 / 1024).toFixed(1)} MB`,
           modifiedBy: uploaderName,
-          modifiedAt: new Date(doc.updatedAt).toLocaleDateString(),
+          modifiedAt: formatDisplayDate(doc.updatedAt),
           department: doc.department || 'Unknown',
           classification: doc.classification || 'INTERNAL'
         }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { ClockIcon } from '@heroicons/react/24/outline'
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 type CaseChange = {
   from?: string
@@ -98,7 +99,7 @@ export default function CaseHistory({ caseId }: { caseId: string }) {
                   </div>
                   <div className="flex items-center text-xs text-gray-500">
                     <ClockIcon className="h-4 w-4 mr-1" />
-                    {entry.timestamp ? new Date(entry.timestamp).toLocaleString() : 'Unknown time'}
+                    {entry.timestamp ? formatDisplayDateTime(entry.timestamp) : 'Unknown time'}
                   </div>
                 </div>
 

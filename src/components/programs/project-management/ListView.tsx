@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import React, { useState } from "react"
 import {
   ChevronUpIcon,
@@ -158,11 +159,7 @@ const ListView: React.FC<ListViewProps> = ({
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    })
+    return formatDisplayDate(dateString)
   }
 
   const SortableHeader: React.FC<{ 

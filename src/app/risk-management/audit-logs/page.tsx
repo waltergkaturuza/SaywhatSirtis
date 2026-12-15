@@ -1,4 +1,5 @@
 'use client'
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
@@ -133,7 +134,7 @@ export default function AuditLogsPage() {
     const csvData = [
       ['Timestamp', 'User', 'Action', 'Entity Type', 'Entity Name', 'Severity', 'Details'],
       ...auditLogs.map(log => [
-        new Date(log.timestamp).toLocaleString(),
+        formatDisplayDateTime(log.timestamp),
         log.userName,
         log.action,
         log.entityType,
@@ -192,14 +193,7 @@ export default function AuditLogsPage() {
   }
 
   const formatTimestamp = (timestamp: string) => {
-    return new Date(timestamp).toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit'
-    })
+    return formatDisplayDateTime(timestamp)
   }
 
   if (loading) {

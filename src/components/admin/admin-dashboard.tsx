@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime, formatDisplayTime } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -441,7 +442,7 @@ export function AdminDashboard({ className = "" }: AdminDashboardProps) {
                     </p>
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {new Date(event.timestamp).toLocaleTimeString()}
+                    {formatDisplayTime(event.timestamp)}
                   </div>
                 </div>
               ))}
@@ -466,7 +467,7 @@ export function AdminDashboard({ className = "" }: AdminDashboardProps) {
                       {alert.type.toUpperCase()}
                     </Badge>
                     <span className="text-xs text-muted-foreground">
-                      {new Date(alert.timestamp).toLocaleTimeString()}
+                      {formatDisplayTime(alert.timestamp)}
                     </span>
                   </div>
                   <h4 className="text-sm font-medium">{alert.title}</h4>
@@ -569,7 +570,7 @@ export function AdminDashboard({ className = "" }: AdminDashboardProps) {
       <Separator />
       
       <div className="text-sm text-muted-foreground">
-        Last updated: {new Date(dashboardData.timestamp).toLocaleString()} • Data from Vercel, Render & Supabase
+        Last updated: {formatDisplayDateTime(dashboardData.timestamp)} • Data from Vercel, Render & Supabase
       </div>
     </div>
   )

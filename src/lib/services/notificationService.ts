@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { executeQuery } from '@/lib/prisma'
 import { v4 as uuidv4 } from 'uuid'
 import emailService from '@/lib/email-service'
@@ -462,11 +463,7 @@ export class NotificationService {
     const baseUrl = process.env.NEXTAUTH_URL || 'https://sirtis-saywhat.onrender.com'
     const actionButtonText = this.getActionButtonText(notificationType)
     const formattedDeadline = deadline 
-      ? new Date(deadline).toLocaleDateString('en-US', { 
-          year: 'numeric', 
-          month: 'long', 
-          day: 'numeric' 
-        })
+      ? formatDisplayDate(deadline)
       : null
 
     // Generate email content based on notification type

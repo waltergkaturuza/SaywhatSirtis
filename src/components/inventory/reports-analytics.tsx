@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import { 
@@ -471,7 +472,7 @@ export function ReportsAnalytics({ assets, permissions }: ReportsAnalyticsProps)
             <div className="flex justify-between items-center">
               <div>
                 <CardTitle>{reportData.title}</CardTitle>
-                <CardDescription>Generated on {new Date(reportData.generated).toLocaleString()}</CardDescription>
+                <CardDescription>Generated on {formatDisplayDateTime(reportData.generated)}</CardDescription>
               </div>
               <div className="flex space-x-2">
                 <Button variant="outline" onClick={() => exportReport('pdf')}>

@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect } from "react"
@@ -520,8 +521,8 @@ export default function NotificationRoutingPage() {
                           {notification.employee} • {notification.secretariat} • Supervisor: {notification.supervisor}
                         </div>
                         <div className="text-xs text-gray-500 mt-1">
-                          {new Date(notification.timestamp).toLocaleString()} 
-                          {notification.deadline && ` • Deadline: ${new Date(notification.deadline).toLocaleString()}`}
+                          {formatDisplayDateTime(notification.timestamp)} 
+                          {notification.deadline && ` • Deadline: ${formatDisplayDateTime(notification.deadline)}`}
                         </div>
                       </div>
                     </div>

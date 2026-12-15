@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import { 
@@ -169,11 +170,7 @@ export function ProjectViewPopup({ projectId, isOpen, onClose, onEdit, permissio
   }
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
+    return formatDisplayDate(dateString)
   }
 
   if (!isOpen) return null

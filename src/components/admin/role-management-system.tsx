@@ -1,4 +1,5 @@
 'use client'
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react'
 import {
@@ -414,7 +415,7 @@ export default function RoleManagementSystem() {
                     </td>
                     
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
+                      {user.lastLogin ? formatDisplayDate(user.lastLogin) : 'Never'}
                     </td>
                     
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">

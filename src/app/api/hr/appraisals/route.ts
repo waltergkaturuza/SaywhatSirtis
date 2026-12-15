@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -103,7 +104,7 @@ async function saveToDocumentRepository(appraisal: PerformanceAppraisal) {
 
 // Function to generate document content from appraisal data
 function generateAppraisalDocument(appraisal: PerformanceAppraisal) {
-  const date = new Date().toLocaleDateString()
+  const date = formatDisplayDate(new Date())
   
   return `
 # Performance Appraisal Report

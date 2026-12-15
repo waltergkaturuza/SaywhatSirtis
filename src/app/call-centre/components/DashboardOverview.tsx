@@ -3,6 +3,7 @@
 // Dashboard Overview Component - Fixed TypeScript errors for production deployment
 import React, { useState, useEffect, useCallback } from 'react'
 import { ensureArray, safeFilter, safeMap } from '@/lib/array-utils'
+import { formatDisplayDate } from '@/lib/display-date'
 import {
   CalendarIcon,
   MapPinIcon,
@@ -581,7 +582,7 @@ const DashboardOverview = () => {
                       </div>
                       <h5 className="font-medium text-gray-900">{task.title}</h5>
                       <p className="text-sm text-gray-600">Assigned to: {task.assignedOfficer}</p>
-                      <p className="text-sm text-gray-600">Due: {task.dueDate}</p>
+                      <p className="text-sm text-gray-600">Due: {formatDisplayDate(task.dueDate) || task.dueDate}</p>
                     </div>
                     <div className="flex space-x-1 ml-2">
                       {task.type === 'follow-up' ? (

@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime, formatDisplayTime } from '@/lib/display-date'
 
 import { useState, useEffect, useRef } from "react"
 import { useSession } from "next-auth/react"
@@ -359,7 +360,7 @@ export function LocationTracking({ assets, permissions }: LocationTrackingProps)
                   <div>
                     <p className="text-sm font-medium">{alert.message}</p>
                     <p className="text-xs opacity-75">
-                      Asset: {(assets || []).find(a => a.id === alert.assetId)?.name} - {new Date(alert.timestamp).toLocaleString()}
+                      Asset: {(assets || []).find(a => a.id === alert.assetId)?.name} - {formatDisplayDateTime(alert.timestamp)}
                     </p>
                   </div>
                   <button
@@ -443,7 +444,7 @@ export function LocationTracking({ assets, permissions }: LocationTrackingProps)
                                 <p>Device: {device.type}</p>
                                 <p>Status: <span className={`px-1 rounded ${getDeviceStatusColor(device.status)}`}>{device.status}</span></p>
                                 <p>Battery: {device.batteryLevel}%</p>
-                                <p>Last Update: {new Date(device.lastUpdate).toLocaleTimeString()}</p>
+                                <p>Last Update: {formatDisplayTime(device.lastUpdate)}</p>
                               </div>
                             )}
                           </div>
@@ -505,7 +506,7 @@ export function LocationTracking({ assets, permissions }: LocationTrackingProps)
                 </div>
               </div>
               <div className="text-gray-500">
-                Last updated: {new Date().toLocaleTimeString()}
+                Last updated: {formatDisplayTime(new Date())}
               </div>
             </div>
           </div>
@@ -542,7 +543,7 @@ export function LocationTracking({ assets, permissions }: LocationTrackingProps)
                         <p className="text-xs text-gray-600">{asset.assetNumber}</p>
                         {asset.coordinates && (
                           <p className="text-xs text-gray-500">
-                            Last seen: {new Date(asset.coordinates.lastUpdated).toLocaleTimeString()}
+                            Last seen: {formatDisplayTime(asset.coordinates.lastUpdated)}
                           </p>
                         )}
                       </div>

@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import React, { useState, useEffect } from 'react'
 import { useSession } from "next-auth/react"
@@ -334,7 +335,7 @@ export default function DashboardPage() {
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
               <div>
                 <span className="block text-xs text-saywhat-grey">Last Updated</span>
-                <span className="font-semibold text-saywhat-dark">{new Date().toLocaleString()}</span>
+                <span className="font-semibold text-saywhat-dark">{formatDisplayDateTime(new Date())}</span>
               </div>
               <div>
                 <span className="block text-xs text-saywhat-grey">System Status</span>

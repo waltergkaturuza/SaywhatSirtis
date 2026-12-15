@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import { 
@@ -598,7 +599,7 @@ export const AuditManagement: React.FC<AuditManagementProps> = ({
                         <div>
                           <h4 className="font-medium text-gray-900">{audit.name}</h4>
                           <p className="text-sm text-gray-600">
-                            {audit.auditor} • {new Date(audit.scheduledDate).toLocaleDateString()}
+                            {audit.auditor} • {formatDisplayDate(audit.scheduledDate)}
                           </p>
                         </div>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(audit.status)}`}>
@@ -698,7 +699,7 @@ export const AuditManagement: React.FC<AuditManagementProps> = ({
                     </span>
                   </div>
                   <p className="text-gray-600 mt-1">
-                    {audit.auditor} • {new Date(audit.scheduledDate).toLocaleDateString()}
+                    {audit.auditor} • {formatDisplayDate(audit.scheduledDate)}
                   </p>
                 </div>
                 <div className="p-8">
@@ -808,7 +809,7 @@ export const AuditManagement: React.FC<AuditManagementProps> = ({
                       <div className="flex items-center justify-between">
                         <div>
                           <h5 className="font-medium text-gray-900">{audit.name}</h5>
-                          <p className="text-sm text-gray-600">{audit.auditor} • {new Date(audit.scheduledDate).toLocaleDateString()}</p>
+                          <p className="text-sm text-gray-600">{audit.auditor} • {formatDisplayDate(audit.scheduledDate)}</p>
                         </div>
                         <Button
                           size="sm"
@@ -849,7 +850,7 @@ export const AuditManagement: React.FC<AuditManagementProps> = ({
                         <div className="flex items-center justify-between mb-4">
                           <h4 className="font-semibold text-gray-900">{audit.name}</h4>
                           <div className="flex items-center space-x-2">
-                            <span className="text-sm text-gray-500">{new Date(audit.scheduledDate).toLocaleDateString()}</span>
+                            <span className="text-sm text-gray-500">{formatDisplayDate(audit.scheduledDate)}</span>
                             {audit.status === 'IN_PROGRESS' && (
                               <Button
                                 size="sm"
@@ -1147,7 +1148,7 @@ export const AuditManagement: React.FC<AuditManagementProps> = ({
                         <h4 className="font-medium text-gray-900">{audit.name}</h4>
                         <div className="flex items-center space-x-4 mt-1 text-sm text-gray-600">
                           <span>Auditor: {audit.auditor}</span>
-                          <span>Date: {new Date(audit.scheduledDate).toLocaleDateString()}</span>
+                          <span>Date: {formatDisplayDate(audit.scheduledDate)}</span>
                           <span className={`px-2 py-1 rounded-full text-xs ${
                             audit.status === 'COMPLETED' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'
                           }`}>

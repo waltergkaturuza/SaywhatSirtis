@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime, formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import {
@@ -463,7 +464,7 @@ export function UserManagement({ className = "" }: UserManagementProps) {
                   </div>
                 </td>
                 <td className="px-6 py-5 whitespace-nowrap text-sm text-gray-600">
-                  {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
+                  {user.lastLogin ? formatDisplayDate(user.lastLogin) : 'Never'}
                 </td>
                 <td className="px-6 py-5 whitespace-nowrap">
                   <div className="flex items-center">
@@ -652,13 +653,13 @@ export function UserManagement({ className = "" }: UserManagementProps) {
                   <div>
                     <span className="text-sm text-gray-500">Last Login:</span>
                     <p className="font-medium text-black">
-                      {selectedUserForView.lastLogin ? new Date(selectedUserForView.lastLogin).toLocaleString() : 'Never logged in'}
+                      {selectedUserForView.lastLogin ? formatDisplayDateTime(selectedUserForView.lastLogin) : 'Never logged in'}
                     </p>
                   </div>
                   <div>
                     <span className="text-sm text-gray-500">Account Created:</span>
                     <p className="font-medium text-black">
-                      {selectedUserForView.createdAt ? new Date(selectedUserForView.createdAt).toLocaleDateString() : 'N/A'}
+                      {selectedUserForView.createdAt ? formatDisplayDate(selectedUserForView.createdAt) : 'N/A'}
                     </p>
                   </div>
                 </div>

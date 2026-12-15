@@ -1,4 +1,5 @@
 'use client'
+import { formatDisplayDate } from '@/lib/display-date'
 
 import React, { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
@@ -185,7 +186,7 @@ export default function RiskManagementPage() {
         risk.impact,
         risk.riskScore,
         risk.status,
-        new Date(risk.dateIdentified).toLocaleDateString(),
+        formatDisplayDate(risk.dateIdentified),
         risk.owner ? `"${risk.owner.firstName} ${risk.owner.lastName}"` : 'Unassigned',
         risk._count?.mitigations || 0
       ])
@@ -424,7 +425,7 @@ export default function RiskManagementPage() {
                     <tr key={risk.id} className="hover:bg-gray-50">
                       <td className="px-3 py-2 whitespace-nowrap">
                         <div className="text-sm text-gray-900">{risk.riskId}</div>
-                        <div className="text-xs text-gray-500">{new Date(risk.dateIdentified).toLocaleDateString()}</div>
+                        <div className="text-xs text-gray-500">{formatDisplayDate(risk.dateIdentified)}</div>
                       </td>
                       <td className="px-3 py-2">
                         <div className="text-sm text-gray-900">{risk.title}</div>

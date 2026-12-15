@@ -1,4 +1,5 @@
 "use client";
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from "react";
 import {
@@ -359,7 +360,7 @@ export default function EmployeeDocumentsSection({
                       {/* Metadata */}
                       <div className="flex items-center justify-between text-xs text-gray-500 mb-4">
                         <span>{doc.size}</span>
-                        <span>{new Date(doc.uploadDate).toLocaleDateString()}</span>
+                        <span>{formatDisplayDate(doc.uploadDate)}</span>
                       </div>
 
                       {/* Actions */}

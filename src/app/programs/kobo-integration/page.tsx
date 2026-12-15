@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime, formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState } from "react"
@@ -184,7 +185,7 @@ export default function KoboIntegrationPage() {
           </div>
           <div className="flex items-center">
             <div className="w-2 h-2 bg-yellow-400 rounded-full mr-2"></div>
-            <span>Last sync: {new Date(syncStats.lastGlobalSync).toLocaleString()}</span>
+            <span>Last sync: {formatDisplayDateTime(syncStats.lastGlobalSync)}</span>
           </div>
         </div>
       </div>
@@ -376,7 +377,7 @@ export default function KoboIntegrationPage() {
                           <span className="font-medium">Submissions:</span> {project.koboIntegration.submissions.toLocaleString()}
                         </div>
                         <div>
-                          <span className="font-medium">Last Sync:</span> {new Date(project.koboIntegration.lastSync).toLocaleDateString()}
+                          <span className="font-medium">Last Sync:</span> {formatDisplayDate(project.koboIntegration.lastSync)}
                         </div>
                         <div>
                           <span className="font-medium">Donor:</span> {project.donor}

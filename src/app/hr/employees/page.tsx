@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect } from "react"
@@ -86,7 +87,7 @@ export default function EmployeesPage() {
     try {
       const date = new Date(dateValue)
       if (isNaN(date.getTime())) return 'Invalid Date'
-      return date.toLocaleDateString()
+      return formatDisplayDate(date)
     } catch (error) {
       return 'Invalid Date'
     }

@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect, useMemo } from "react"
+import { formatDisplayDate, formatDisplayDateTime } from '@/lib/display-date'
 import { 
   PhoneIcon,
   MagnifyingGlassIcon,
@@ -359,15 +360,7 @@ const CallManagement: React.FC = () => {
     }
   }
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-NG', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    })
-  }
+  const formatDate = (dateString: string) => formatDisplayDateTime(dateString)
 
   const handleSort = (field: SortField) => {
     setSortConfig(prev => ({
@@ -488,8 +481,8 @@ const CallManagement: React.FC = () => {
         call.status,
         call.priority,
         `"${call.assignedAgent.name || 'Unassigned'}"`,
-        new Date(call.createdAt).toLocaleDateString(),
-        new Date(call.updatedAt).toLocaleDateString()
+        formatDisplayDate(call.createdAt),
+        formatDisplayDate(call.updatedAt)
       ].join(','))
     ].join('\n')
 
@@ -532,7 +525,7 @@ const CallManagement: React.FC = () => {
           </head>
           <body>
             <h1>Call Centre Records Report</h1>
-            <p>Generated on: ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}</p>
+            <p>Generated on: ${formatDisplayDateTime(new Date())}</p>
             <p>Total Records: ${filteredAndSortedCalls.length}</p>
             
             <div class="summary">

@@ -1,4 +1,5 @@
 'use client'
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useSession } from 'next-auth/react'
 import { useState } from 'react'
@@ -167,7 +168,7 @@ export default function SharePointPage() {
               </div>
 
               <div className="flex items-center justify-between text-sm text-gray-500">
-                <span>Modified {site.lastModified.toLocaleDateString()}</span>
+                <span>Modified {formatDisplayDate(site.lastModified)}</span>
                 <ArrowTopRightOnSquareIcon className="w-4 h-4" />
               </div>
             </div>
@@ -244,7 +245,7 @@ export default function SharePointPage() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                        {file.modified.toLocaleDateString()}
+                        {formatDisplayDate(file.modified)}
                         <div className="text-xs text-gray-500">by {file.modifiedBy}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">

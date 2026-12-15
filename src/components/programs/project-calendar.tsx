@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useSession } from 'next-auth/react'
@@ -531,7 +532,7 @@ export function ProjectCalendar({ permissions, onItemSelect }: ProjectCalendarPr
                           {event.title}
                         </div>
                         <div className="text-xs text-gray-500">
-                          {event.startDate.toLocaleDateString()}
+                          {formatDisplayDate(event.startDate)}
                         </div>
                       </div>
                       <TrophyIcon className="h-4 w-4 text-gray-400 flex-shrink-0" />
@@ -659,7 +660,7 @@ export function ProjectCalendar({ permissions, onItemSelect }: ProjectCalendarPr
                   </label>
                   <div className="flex items-center space-x-1 text-sm text-gray-600">
                     <CalendarIcon className="h-4 w-4" />
-                    <span>{selectedEvent.startDate.toLocaleDateString()}</span>
+                    <span>{formatDisplayDate(selectedEvent.startDate)}</span>
                   </div>
                 </div>
                 <div>
@@ -668,7 +669,7 @@ export function ProjectCalendar({ permissions, onItemSelect }: ProjectCalendarPr
                   </label>
                   <div className="flex items-center space-x-1 text-sm text-gray-600">
                     <CalendarIcon className="h-4 w-4" />
-                    <span>{selectedEvent.endDate.toLocaleDateString()}</span>
+                    <span>{formatDisplayDate(selectedEvent.endDate)}</span>
                   </div>
                 </div>
               </div>

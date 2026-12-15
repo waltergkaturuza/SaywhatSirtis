@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react'
 import { 
@@ -533,7 +534,7 @@ export function AdminApiKeys({ className = '' }: AdminApiKeysProps) {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Last Used</label>
                   <p className="text-sm text-gray-900">
-                    {key.lastUsed ? new Date(key.lastUsed).toLocaleDateString() : 'Never'}
+                    {key.lastUsed ? formatDisplayDate(key.lastUsed) : 'Never'}
                   </p>
                 </div>
               </div>
@@ -554,8 +555,8 @@ export function AdminApiKeys({ className = '' }: AdminApiKeysProps) {
 
               <div className="pt-3 border-t border-gray-200">
                 <div className="flex items-center justify-between text-sm text-gray-500">
-                  <span>Created: {new Date(key.createdAt).toLocaleDateString()}</span>
-                  <span>Expires: {new Date(key.expiresAt).toLocaleDateString()}</span>
+                  <span>Created: {formatDisplayDate(key.createdAt)}</span>
+                  <span>Expires: {formatDisplayDate(key.expiresAt)}</span>
                 </div>
               </div>
             </div>

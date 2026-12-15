@@ -1,4 +1,5 @@
 "use client";
+import { formatDisplayDate, formatDisplayTime } from '@/lib/display-date'
 
 import { useState, useRef, useEffect } from "react";
 import { ModulePage } from "@/components/layout/enhanced-layout";
@@ -207,11 +208,7 @@ What specific task would you like me to help you with?`,
   };
 
   const formatTimestamp = (timestamp: Date) => {
-    return timestamp.toLocaleTimeString('en-US', { 
-      hour: '2-digit', 
-      minute: '2-digit',
-      hour12: true 
-    });
+    return formatDisplayTime(timestamp);
   };
 
   return (
@@ -295,7 +292,7 @@ What specific task would you like me to help you with?`,
                                     <p className="text-sm text-gray-600">{doc.description}</p>
                                     <div className="flex items-center space-x-4 mt-2 text-xs text-gray-500">
                                       <span>{doc.type} • {doc.size}</span>
-                                      <span>{new Date(doc.uploadDate).toLocaleDateString()}</span>
+                                      <span>{formatDisplayDate(doc.uploadDate)}</span>
                                       <span className={`px-2 py-1 rounded-full text-xs ${
                                         doc.classification === 'PUBLIC' ? 'bg-green-100 text-green-800' :
                                         doc.classification === 'CONFIDENTIAL' ? 'bg-orange-100 text-orange-800' :

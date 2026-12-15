@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayTime } from '@/lib/display-date'
 
 import { useState, useRef, useEffect } from "react"
 import { 
@@ -213,7 +214,7 @@ export default function DocumentSirtisCopilot({
                       <p className={`text-xs mt-1 ${
                         message.isBot ? 'text-gray-500' : 'text-purple-200'
                       }`}>
-                        {message.timestamp.toLocaleTimeString()}
+                        {formatDisplayTime(message.timestamp)}
                       </p>
                     </div>
                   </div>

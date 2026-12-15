@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState } from "react"
@@ -228,7 +229,7 @@ export default function TrainingCalendarPage() {
             .map(event => (
               <div key={event.id} className="p-3 bg-gray-50 rounded-lg">
                 <p className="text-xs font-medium text-gray-900">{event.title}</p>
-                <p className="text-xs text-gray-600">{new Date(event.date).toLocaleDateString()}</p>
+                <p className="text-xs text-gray-600">{formatDisplayDate(event.date)}</p>
                 <p className="text-xs text-gray-500">{event.startTime}</p>
               </div>
             ))
@@ -403,7 +404,7 @@ export default function TrainingCalendarPage() {
                 <div className="space-y-3 text-sm">
                   <div className="flex items-center gap-2">
                     <CalendarIcon className="h-4 w-4 text-gray-400" />
-                    <span>{new Date(selectedEvent.date).toLocaleDateString()}</span>
+                    <span>{formatDisplayDate(selectedEvent.date)}</span>
                   </div>
                   
                   <div className="flex items-center gap-2">

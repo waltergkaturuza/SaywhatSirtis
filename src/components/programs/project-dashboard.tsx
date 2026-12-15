@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import {
@@ -507,7 +508,7 @@ export function ProjectDashboard({ permissions, onProjectSelect, selectedProject
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center text-sm text-gray-900">
                         <CalendarIcon className="h-4 w-4 mr-1 text-gray-400" />
-                        {new Date(project.dueDate).toLocaleDateString()}
+                        {formatDisplayDate(project.dueDate)}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">

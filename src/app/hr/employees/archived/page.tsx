@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect } from "react"
@@ -377,10 +378,10 @@ export default function EmployeeArchivePage() {
                     <td className="px-3 py-2 text-sm text-gray-700">{employee.department || 'N/A'}</td>
                     <td className="px-3 py-2 text-sm text-gray-700">{employee.position || 'N/A'}</td>
                     <td className="px-3 py-2 text-sm text-gray-700 whitespace-nowrap">
-                      {employee.dateJoined ? new Date(employee.dateJoined).toLocaleDateString() : 'N/A'}
+                      {employee.dateJoined ? formatDisplayDate(employee.dateJoined) : 'N/A'}
                     </td>
                     <td className="px-3 py-2 text-sm text-gray-700 whitespace-nowrap">
-                      {employee.archiveDate ? new Date(employee.archiveDate).toLocaleDateString() : 'N/A'}
+                      {employee.archiveDate ? formatDisplayDate(employee.archiveDate) : 'N/A'}
                     </td>
                     <td className="px-3 py-2 text-sm text-gray-700">
                       {(employee.archiveReason || 'Not specified').replace(/_/g, ' ')}
@@ -459,7 +460,7 @@ export default function EmployeeArchivePage() {
                   <div>
                     <dt className="text-sm font-medium text-gray-500">Archive Date</dt>
                     <dd className="mt-1 text-sm text-gray-900">
-                      {selectedEmployee.archiveDate ? new Date(selectedEmployee.archiveDate).toLocaleDateString() : 'N/A'}
+                      {selectedEmployee.archiveDate ? formatDisplayDate(selectedEmployee.archiveDate) : 'N/A'}
                     </dd>
                   </div>
                   <div>

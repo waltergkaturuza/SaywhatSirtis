@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { ModulePage } from "@/components/layout/enhanced-layout"
+import { formatDisplayDateTime } from '@/lib/display-date'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -728,7 +729,7 @@ export default function CallCentreAnalyticsPage() {
                       </div>
                       <div className="p-3 border-l-4 border-purple-500 bg-purple-50">
                         <h4 className="font-medium text-purple-900">Data Updated</h4>
-                        <p className="text-sm text-purple-700">{new Date(analyticsData.metadata.lastUpdated).toLocaleString()}</p>
+                        <p className="text-sm text-purple-700">{formatDisplayDateTime(analyticsData.metadata.lastUpdated)}</p>
                       </div>
                     </CardContent>
                   </Card>

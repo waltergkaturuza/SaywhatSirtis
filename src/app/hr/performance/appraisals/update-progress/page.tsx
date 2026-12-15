@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState } from "react"
@@ -319,7 +320,7 @@ export default function UpdateProgressPage() {
                       <div className="flex items-center space-x-4 mb-4">
                         <div className="flex items-center text-sm text-gray-600">
                           <ClockIcon className="h-4 w-4 mr-1" />
-                          Due: {new Date(update.dueDate).toLocaleDateString()}
+                          Due: {formatDisplayDate(update.dueDate)}
                         </div>
                         {isOverdue && (
                           <span className="text-red-600 text-sm font-medium">

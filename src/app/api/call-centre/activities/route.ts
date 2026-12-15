@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { prisma, checkDatabaseConnection } from '@/lib/db-connection'
+import { formatDisplayDate } from '@/lib/display-date'
 
 export async function GET(request: NextRequest) {
   try {
@@ -225,7 +226,7 @@ export async function GET(request: NextRequest) {
           description: `${purpose} - ${callerName}`,
           officer: officer,
           assignedTo: officer,
-          dueDate: caseRecord.followUpDate ? new Date(caseRecord.followUpDate).toLocaleDateString() : 'No due date',
+          dueDate: caseRecord.followUpDate ? formatDisplayDate(caseRecord.followUpDate) : 'No due date',
           priority: isOverdue ? 'high' : 'medium',
           status: 'pending'
         }
@@ -270,7 +271,7 @@ export async function GET(request: NextRequest) {
               title: 'Follow up on Case CASE-2025-0000001',
               description: 'Youth mentorship program inquiry - John Doe',
               officer: 'Mary Chikuni',
-              dueDate: new Date().toLocaleDateString(),
+              dueDate: formatDisplayDate(new Date()),
               priority: 'high',
               status: 'pending'
             }
@@ -330,7 +331,7 @@ export async function GET(request: NextRequest) {
             title: 'Follow up on Case CASE-2025-0000001',
             description: 'Youth mentorship program inquiry - John Doe',
             officer: 'Mary Chikuni',
-            dueDate: new Date().toLocaleDateString(),
+            dueDate: formatDisplayDate(new Date()),
             priority: 'high',
             status: 'pending'
           }

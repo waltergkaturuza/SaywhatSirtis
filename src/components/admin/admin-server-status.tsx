@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayTime } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react'
 import { 
@@ -334,7 +335,7 @@ export function AdminServerStatus({ className = '' }: AdminServerStatusProps) {
               </div>
               <div className="text-right">
                 <p className="text-xs text-gray-500">
-                  {new Date(log.timestamp).toLocaleTimeString()}
+                  {formatDisplayTime(log.timestamp)}
                 </p>
               </div>
             </div>

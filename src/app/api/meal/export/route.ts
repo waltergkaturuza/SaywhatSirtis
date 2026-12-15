@@ -1,3 +1,4 @@
+import { formatDisplayDateTime, formatDisplayDate } from '@/lib/display-date'
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
@@ -52,7 +53,7 @@ export async function POST(req: NextRequest) {
           'Submission ID': sub.id,
           'Form Name': sub.form_name,
           'Project': sub.project_name,
-          'Submitted At': new Date(sub.submitted_at).toLocaleString(),
+          'Submitted At': formatDisplayDateTime(sub.submitted_at),
           'Submitted By': sub.submitted_by,
           'Email': sub.user_email,
           'Latitude': sub.latitude,
@@ -90,7 +91,7 @@ export async function POST(req: NextRequest) {
           sub.id,
           sub.form_name || '',
           sub.project_name || '',
-          new Date(sub.submitted_at).toLocaleString(),
+          formatDisplayDateTime(sub.submitted_at),
           sub.submitted_by || '',
           sub.user_email || '',
           sub.latitude || '',
@@ -121,7 +122,7 @@ export async function POST(req: NextRequest) {
         // For PDF, return structured data that can be converted to PDF on the frontend
         exportData = {
           title: 'MEAL Data Export Report',
-          generatedAt: new Date().toLocaleString(),
+          generatedAt: formatDisplayDateTime(new Date()),
           generatedBy: session.user?.name || 'Unknown',
           totalRecords: submissions.length,
           summary: {
@@ -129,15 +130,15 @@ export async function POST(req: NextRequest) {
             uniqueForms: [...new Set(submissions.map(s => s.form_name))].length,
             uniqueProjects: [...new Set(submissions.map(s => s.project_name))].length,
             dateRange: {
-              from: submissions.length > 0 ? new Date(Math.min(...submissions.map(s => new Date(s.submitted_at).getTime()))).toLocaleDateString() : 'N/A',
-              to: submissions.length > 0 ? new Date(Math.max(...submissions.map(s => new Date(s.submitted_at).getTime()))).toLocaleDateString() : 'N/A'
+              from: submissions.length > 0 ? formatDisplayDate(Math.min(...submissions.map(s => new Date(s.submitted_at).getTime()))) : 'N/A',
+              to: submissions.length > 0 ? formatDisplayDate(Math.max(...submissions.map(s => new Date(s.submitted_at).getTime()))) : 'N/A'
             }
           },
           submissions: submissions.map(sub => ({
             id: sub.id,
             formName: sub.form_name,
             project: sub.project_name,
-            submittedAt: new Date(sub.submitted_at).toLocaleString(),
+            submittedAt: formatDisplayDateTime(sub.submitted_at),
             submittedBy: sub.submitted_by,
             location: sub.latitude && sub.longitude ? `${sub.latitude}, ${sub.longitude}` : 'N/A',
             status: sub.metadata?.status || 'completed'

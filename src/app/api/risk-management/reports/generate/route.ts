@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { NextRequest, NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
@@ -136,7 +137,7 @@ export async function POST(request: NextRequest) {
       storagePath = path.join("uploads", "risk-management-reports", `${documentId}_${fname}`)
     }
 
-    const title = `Risk ${reportType} export — ${new Date().toLocaleDateString()}`
+    const title = `Risk ${reportType} export — ${formatDisplayDate(new Date())}`
 
     const doc = await prisma.documents.create({
       data: {

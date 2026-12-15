@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect, Suspense } from "react"
@@ -667,8 +668,8 @@ function PerformanceAppraisalsPage() {
                             )}
                           </td>
                           <td className="max-w-0 px-2 py-2 overflow-hidden">
-                            <div className="truncate text-xs text-gray-500" title={new Date(appraisal.lastUpdated).toLocaleDateString()}>
-                              {new Date(appraisal.lastUpdated).toLocaleDateString()}
+                            <div className="truncate text-xs text-gray-500" title={formatDisplayDate(appraisal.lastUpdated)}>
+                              {formatDisplayDate(appraisal.lastUpdated)}
                             </div>
                           </td>
                           <td className="max-w-0 px-1 py-2 overflow-hidden text-right text-sm">
@@ -780,7 +781,7 @@ function PerformanceAppraisalsPage() {
 
                       <div className="flex justify-between items-center pt-3 border-t border-gray-100">
                         <span className="text-xs text-gray-500">
-                          Last updated: {new Date(deliverable.lastUpdate).toLocaleDateString()}
+                          Last updated: {formatDisplayDate(deliverable.lastUpdate)}
                         </span>
                         <div className="flex space-x-2">
                           <Link href={`/hr/performance/appraisals/update-progress/${deliverable.id}`}>

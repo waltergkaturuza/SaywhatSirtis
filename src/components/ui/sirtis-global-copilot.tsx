@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayTime } from '@/lib/display-date'
 
 import { useState, useRef, useEffect, useCallback } from "react"
 import { useSession } from "next-auth/react"
@@ -314,10 +315,7 @@ export default function SirtisGlobalCopilot({
                             <p className={`text-xs mt-1 opacity-70 ${
                               message.isBot ? 'text-gray-500' : 'text-indigo-200'
                             }`}>
-                              {message.timestamp.toLocaleTimeString([], { 
-                                hour: '2-digit', 
-                                minute: '2-digit' 
-                              })}
+                              {formatDisplayTime(message.timestamp)}
                             </p>
                             {message.suggestions && message.suggestions.length > 0 && (
                               <div className="mt-2 space-y-1">

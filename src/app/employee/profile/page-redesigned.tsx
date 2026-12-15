@@ -1,4 +1,5 @@
 "use client";
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
@@ -293,7 +294,7 @@ export default function EmployeeProfilePage() {
                     <div className="space-y-4">
                       <div className="p-4 bg-gradient-to-r from-blue-100 to-transparent rounded-xl border-l-4 border-blue-500">
                         <label className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Start Date</label>
-                        <p className="text-lg font-medium text-gray-900 mt-1">{profile.startDate ? new Date(profile.startDate).toLocaleDateString() : '14/9/2025'}</p>
+                        <p className="text-lg font-medium text-gray-900 mt-1">{profile.startDate ? formatDisplayDate(profile.startDate) : '14/9/2025'}</p>
                       </div>
                       <div className="p-4 bg-gradient-to-r from-purple-100 to-transparent rounded-xl border-l-4 border-purple-500">
                         <label className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Status</label>

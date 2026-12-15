@@ -1,4 +1,5 @@
 'use client'
+import { formatDisplayDate } from '@/lib/display-date'
 
 import React, { useState, useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -365,7 +366,7 @@ export default function ExportImportTestPage() {
                   </div>
 
                   <div className="text-center text-sm text-gray-500">
-                    <p>Generated on {new Date().toLocaleDateString()}</p>
+                    <p>Generated on {formatDisplayDate(new Date())}</p>
                     <p>SAYWHAT Integrated Real-Time Information System (SIRTIS)</p>
                   </div>
                 </div>

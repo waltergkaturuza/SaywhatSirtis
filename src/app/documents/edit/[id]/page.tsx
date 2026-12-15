@@ -1,4 +1,5 @@
 'use client';
+import { formatDisplayDate } from '@/lib/display-date'
 
 import React, { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
@@ -435,7 +436,7 @@ export default function EditDocumentPage() {
                 <div className="flex items-center text-sm text-gray-600">
                   <CloudArrowUpIcon className="h-4 w-4 mr-2" />
                   <span className="font-medium">Uploaded:</span>
-                  <span className="ml-2">{document?.createdAt ? new Date(document.createdAt).toLocaleDateString() : 'Unknown'}</span>
+                  <span className="ml-2">{document?.createdAt ? formatDisplayDate(document.createdAt) : 'Unknown'}</span>
                 </div>
               </div>
             </div>

@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime, formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect, useMemo } from "react"
 import { 
@@ -994,7 +995,7 @@ export function ProjectIndicators({ permissions, onProjectSelect, selectedProjec
           successCount: appliedIndicators.length,
           totalCount: selectedIndicators.length,
           updatedBy: currentUser,
-          timestamp: new Date().toLocaleString(),
+          timestamp: formatDisplayDateTime(new Date()),
           notes: updateNotes
         } as any)
         setShowSuccessMessage(true)
@@ -2133,11 +2134,7 @@ export function ProjectIndicators({ permissions, onProjectSelect, selectedProjec
                             {indicator.lastUpdatedBy || 'Unknown'}
                           </div>
                           <div className="text-xs text-gray-500">
-                            {indicator.lastUpdatedAt ? new Date(indicator.lastUpdatedAt).toLocaleDateString('en-GB', { 
-                              day: '2-digit', 
-                              month: 'short', 
-                              year: 'numeric' 
-                            }) : 'Never'}
+                            {indicator.lastUpdatedAt ? formatDisplayDate(indicator.lastUpdatedAt) : 'Never'}
                           </div>
                         </div>
                       </div>

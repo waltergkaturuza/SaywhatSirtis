@@ -1,4 +1,5 @@
 'use client'
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -61,7 +62,7 @@ export function CommentsReviewStep({
             <div className="mb-1 flex items-center justify-between gap-3">
               <p className="text-sm font-semibold text-gray-900">{item.name || 'Comment'}</p>
               <p className="text-xs text-gray-500">
-                {item.timestamp ? new Date(item.timestamp).toLocaleString() : ''}
+                {item.timestamp ? formatDisplayDateTime(item.timestamp) : ''}
                 {item.action ? ` · ${item.action.replace(/_/g, ' ')}` : ''}
               </p>
             </div>

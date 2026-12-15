@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate, formatDisplayDateTime } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect, useRef } from "react"
@@ -1348,7 +1349,7 @@ export default function ViewAppraisalPage() {
                   </div>
                   {appraisal.supervisorApprovedAt && (
                     <p className="text-xs text-gray-500">
-                      Approved: {new Date(appraisal.supervisorApprovedAt).toLocaleDateString()}
+                      Approved: {formatDisplayDate(appraisal.supervisorApprovedAt)}
                     </p>
                   )}
                 </div>
@@ -1369,7 +1370,7 @@ export default function ViewAppraisalPage() {
                   </div>
                   {appraisal.reviewerApprovedAt && (
                     <p className="text-xs text-gray-500">
-                      Approved: {new Date(appraisal.reviewerApprovedAt).toLocaleDateString()}
+                      Approved: {formatDisplayDate(appraisal.reviewerApprovedAt)}
                     </p>
                   )}
                 </div>
@@ -1428,7 +1429,7 @@ export default function ViewAppraisalPage() {
                             <div className="flex items-center space-x-2">
                               <span className="text-sm font-semibold text-gray-900">{comment.name || 'Supervisor'}</span>
                               <span className="text-xs text-gray-500">
-                                {comment.timestamp ? new Date(comment.timestamp).toLocaleString() : ''}
+                                {comment.timestamp ? formatDisplayDateTime(comment.timestamp) : ''}
                               </span>
                             </div>
                             <span className={`px-2 py-1 text-xs font-medium rounded ${
@@ -1459,7 +1460,7 @@ export default function ViewAppraisalPage() {
                       </div>
                       {appraisal.supervisorApprovedAt && (
                         <p className="text-sm text-green-700 mt-2">
-                          Approved on: {new Date(appraisal.supervisorApprovedAt).toLocaleString()}
+                          Approved on: {formatDisplayDateTime(appraisal.supervisorApprovedAt)}
                         </p>
                       )}
                     </div>
@@ -1547,7 +1548,7 @@ export default function ViewAppraisalPage() {
                             <div className="flex items-center space-x-2">
                               <span className="text-sm font-semibold text-gray-900">{comment.name || 'Reviewer'}</span>
                               <span className="text-xs text-gray-500">
-                                {comment.timestamp ? new Date(comment.timestamp).toLocaleString() : ''}
+                                {comment.timestamp ? formatDisplayDateTime(comment.timestamp) : ''}
                               </span>
                             </div>
                             <span className={`px-2 py-1 text-xs font-medium rounded ${
@@ -1578,7 +1579,7 @@ export default function ViewAppraisalPage() {
                       </div>
                       {appraisal.reviewerApprovedAt && (
                         <p className="text-sm text-green-700 mt-2">
-                          Approved on: {new Date(appraisal.reviewerApprovedAt).toLocaleString()}
+                          Approved on: {formatDisplayDateTime(appraisal.reviewerApprovedAt)}
                         </p>
                       )}
                     </div>

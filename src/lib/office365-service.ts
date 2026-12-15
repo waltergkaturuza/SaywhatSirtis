@@ -1,6 +1,7 @@
 // Phase 4: Office 365 Integration Service
 // Comprehensive integration with Microsoft Office 365 services
 
+import { formatDisplayDateTime } from '@/lib/display-date'
 import { Client } from '@microsoft/microsoft-graph-client'
 import { AuthenticationProvider } from '@microsoft/microsoft-graph-client'
 
@@ -229,7 +230,7 @@ export class Office365Service {
             <div style="background-color: ${isUrgent ? '#ffebee' : '#f5f5f5'}; padding: 10px; border-radius: 5px;">
               <h3 style="color: ${isUrgent ? '#d32f2f' : '#1976d2'};">📢 SIRTIS Notification</h3>
               <p>${message}</p>
-              <small>Sent from SIRTIS at ${new Date().toLocaleString()}</small>
+              <small>Sent from SIRTIS at ${formatDisplayDateTime(new Date())}</small>
             </div>
           `
         }

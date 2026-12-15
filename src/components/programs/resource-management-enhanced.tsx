@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import {
@@ -646,7 +647,7 @@ export function ResourceManagement({ permissions, selectedProject, onProjectSele
                   <div>
                     <dt className="font-medium text-gray-500">Period:</dt>
                     <dd className="text-gray-900">
-                      {new Date(selectedResource.startDate).toLocaleDateString()} - {new Date(selectedResource.endDate).toLocaleDateString()}
+                      {formatDisplayDate(selectedResource.startDate)} - {formatDisplayDate(selectedResource.endDate)}
                     </dd>
                   </div>
                 </dl>

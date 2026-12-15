@@ -1,3 +1,4 @@
+import { formatDisplayDate } from '@/lib/display-date'
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth/next';
@@ -62,9 +63,9 @@ export async function GET(request: NextRequest) {
       const csvRows = events.map(event => [
         event.title,
         event.description || '',
-        new Date(event.startDate).toLocaleDateString(),
+        formatDisplayDate(event.startDate),
         '', // startTime not available in model
-        event.endDate ? new Date(event.endDate).toLocaleDateString() : '',
+        event.endDate ? formatDisplayDate(event.endDate) : '',
         '', // endTime not available in model
         event.location || '',
         event.capacity?.toString() || '',
@@ -75,7 +76,7 @@ export async function GET(request: NextRequest) {
         '', // actualCost not available in model
         '', // organizer name not available in model
         '', // organizer email not available in model
-        new Date(event.createdAt).toLocaleDateString(),
+        formatDisplayDate(event.createdAt),
       ]);
 
       const csvContent = [csvHeaders, ...csvRows]

@@ -1,4 +1,5 @@
 'use client'
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
@@ -347,11 +348,11 @@ export default function DepartmentsPage() {
       dept.location || '',
       dept.status,
       dept.employeeCount,
-      new Date(dept.createdAt).toLocaleDateString(),
-      new Date(dept.updatedAt).toLocaleDateString()
+      formatDisplayDate(dept.createdAt),
+      formatDisplayDate(dept.updatedAt)
     ]),
     title: 'Departments Report',
-    subtitle: `Generated on ${new Date().toLocaleDateString()}`
+    subtitle: `Generated on ${formatDisplayDate(new Date())}`
   }
 
   if (loading) {
@@ -867,7 +868,7 @@ export default function DepartmentsPage() {
                 
                 <div>
                   <h4 className="text-sm font-medium text-gray-900">Created</h4>
-                  <p className="text-sm text-gray-600">{new Date(selectedDepartment.createdAt).toLocaleDateString()}</p>
+                  <p className="text-sm text-gray-600">{formatDisplayDate(selectedDepartment.createdAt)}</p>
                 </div>
               </div>
 

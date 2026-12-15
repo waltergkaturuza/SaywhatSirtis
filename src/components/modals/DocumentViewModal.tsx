@@ -1,4 +1,5 @@
 'use client';
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
@@ -88,17 +89,9 @@ export default function DocumentViewModal({ isOpen, onClose, documentId }: Docum
         if (isNaN(timestamp)) {
           return 'Date not available';
         }
-        return new Date(timestamp).toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric'
-        });
+        return formatDisplayDate(timestamp);
       }
-      return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
+      return formatDisplayDate(date);
     } catch (error) {
       return 'Date not available';
     }

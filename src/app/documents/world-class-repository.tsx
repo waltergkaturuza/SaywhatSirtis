@@ -1,4 +1,5 @@
 "use client";
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useSession } from "next-auth/react";
 import { useState, useEffect } from "react";
@@ -375,7 +376,7 @@ export default function DocumentRepository() {
                               <span>•</span>
                               <span>{doc.uploadedBy}</span>
                               <span>•</span>
-                              <span>{new Date(doc.updatedAt).toLocaleDateString()}</span>
+                              <span>{formatDisplayDate(doc.updatedAt)}</span>
                             </div>
                           </div>
                         </div>
@@ -436,7 +437,7 @@ export default function DocumentRepository() {
                       <DocumentIconSolid className="w-8 h-8 text-saywhat-orange" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-gray-900 truncate">{doc.title}</p>
-                        <p className="text-xs text-gray-500">{doc.category} • {new Date(doc.updatedAt).toLocaleDateString()}</p>
+                        <p className="text-xs text-gray-500">{doc.category} • {formatDisplayDate(doc.updatedAt)}</p>
                       </div>
                     </div>
                   </div>

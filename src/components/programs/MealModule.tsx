@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import MealSubmissionModal from "../modals/MealSubmissionModal"
@@ -408,7 +409,7 @@ function FormsStub() {
                         )}
                       </td>
                       <td className="py-3 px-4 text-sm text-gray-600 whitespace-nowrap">
-                        {(() => { const c = (f.createdAt ?? f.created_at); return c ? new Date(c).toLocaleString() : '-'; })()}
+                        {(() => { const c = (f.createdAt ?? f.created_at); return c ? formatDisplayDateTime(c) : '-'; })()}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <button 
@@ -1590,7 +1591,7 @@ function SubmissionsStub() {
                 <div className="flex items-center justify-between">
                   <h4 className="font-semibold text-gray-900">Submissions ({filteredSubmissions.length})</h4>
                   <div className="text-sm text-gray-600">
-                    Last updated: {new Date().toLocaleString()}
+                    Last updated: {formatDisplayDateTime(new Date())}
                   </div>
                 </div>
               </div>

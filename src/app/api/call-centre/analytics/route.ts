@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma, checkDatabaseConnection } from '@/lib/db-connection'
 import { createSuccessResponse, createErrorResponse, HttpStatus, ErrorCodes } from '@/lib/api-utils'
+import { formatDisplayDayMonth } from '@/lib/display-date'
 
 export async function GET(request: NextRequest) {
   try {
@@ -196,7 +197,7 @@ export async function GET(request: NextRequest) {
         dailyTrends.push({
           day: spanDays <= 14
             ? dayStart.toLocaleDateString('en-US', { weekday: 'short' })
-            : dayStart.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+            : formatDisplayDayMonth(dayStart),
           date: dayStart.toISOString().split('T')[0],
           calls: dayData.length,
           answered: dayData.filter(call => call.status !== 'MISSED').length,

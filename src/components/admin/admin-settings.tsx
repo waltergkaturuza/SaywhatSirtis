@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react'
 import { 
@@ -489,7 +490,7 @@ export function AdminSettings({ className = '' }: AdminSettingsProps) {
                     </span>
                   </p>
                   <p className="text-sm text-gray-600">
-                    Date: {new Date(settings.backup.lastBackup).toLocaleString()}
+                    Date: {formatDisplayDateTime(settings.backup.lastBackup)}
                   </p>
                 </div>
               )}

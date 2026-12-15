@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayTime } from '@/lib/display-date'
 
 import { useState } from "react"
 import { useSession } from "next-auth/react"
@@ -22,7 +23,7 @@ export default function Chatbot() {
       id: 1,
       text: "Hello! I'm SIRTIS Copilot, your AI assistant. I can help you with HR tasks, project management, analytics, and more. What would you like to know?",
       isBot: true,
-      timestamp: new Date().toLocaleTimeString()
+      timestamp: formatDisplayTime(new Date())
     }
   ])
   const [inputMessage, setInputMessage] = useState("")
@@ -50,7 +51,7 @@ export default function Chatbot() {
       id: Date.now(),
       text: inputMessage,
       isBot: false,
-      timestamp: new Date().toLocaleTimeString()
+      timestamp: formatDisplayTime(new Date())
     }
 
     setMessages(prev => [...prev, userMessage])
@@ -63,7 +64,7 @@ export default function Chatbot() {
       id: Date.now() + 1,
       text: "Thinking...",
       isBot: true,
-      timestamp: new Date().toLocaleTimeString(),
+      timestamp: formatDisplayTime(new Date()),
       isLoading: true
     }
     setMessages(prev => [...prev, loadingMessage])
@@ -95,7 +96,7 @@ export default function Chatbot() {
           id: Date.now() + 2,
           text: data.response,
           isBot: true,
-          timestamp: new Date().toLocaleTimeString()
+          timestamp: formatDisplayTime(new Date())
         }]
       })
     } catch (error) {
@@ -111,7 +112,7 @@ export default function Chatbot() {
           id: Date.now() + 2,
           text: fallbackResponse,
           isBot: true,
-          timestamp: new Date().toLocaleTimeString()
+          timestamp: formatDisplayTime(new Date())
         }]
       })
     } finally {

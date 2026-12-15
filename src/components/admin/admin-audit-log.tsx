@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDateTime } from '@/lib/display-date'
 
 import { useState, useEffect } from 'react'
 import { 
@@ -297,7 +298,7 @@ export function AdminAuditLog({ className = '' }: AuditLogProps) {
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {filteredLogs.map((log) => {
-                const when = new Date(log.timestamp).toLocaleString()
+                const when = formatDisplayDateTime(log.timestamp)
                 const detailTitle = log.userAgent ? `${log.details}\n${log.userAgent}` : log.details
                 return (
                 <tr key={log.id} className="hover:bg-gray-50">

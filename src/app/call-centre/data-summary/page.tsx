@@ -1,6 +1,7 @@
 "use client"
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
+import { formatDisplayDate } from '@/lib/display-date'
 import { useState, useEffect } from "react"
 import { useSession } from "next-auth/react"
 import Link from "next/link"
@@ -87,8 +88,8 @@ function csvRow(values: Array<string | number>) {
 function describeActiveFilters(activeFilters: SummaryFilters) {
   const labels: string[] = []
   if (activeFilters.officerName.trim()) labels.push(`Officer: ${activeFilters.officerName.trim()}`)
-  if (activeFilters.dateFrom) labels.push(`From ${activeFilters.dateFrom}`)
-  if (activeFilters.dateTo) labels.push(`To ${activeFilters.dateTo}`)
+  if (activeFilters.dateFrom) labels.push(`From ${formatDisplayDate(activeFilters.dateFrom)}`)
+  if (activeFilters.dateTo) labels.push(`To ${formatDisplayDate(activeFilters.dateTo)}`)
   if (activeFilters.province !== 'all') labels.push(`Province: ${activeFilters.province}`)
   if (activeFilters.callerIdNumber.trim()) labels.push(`Caller ID: ${activeFilters.callerIdNumber.trim()}`)
   if (activeFilters.caseNumber.trim()) labels.push(`Case: ${activeFilters.caseNumber.trim()}`)

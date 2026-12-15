@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect } from "react"
 import {
@@ -648,7 +649,7 @@ export function RiskManagement({ permissions, selectedProject, onProjectSelect }
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm text-gray-900">
-                          {new Date(risk.lastReviewDate).toLocaleDateString()}
+                          {formatDisplayDate(risk.lastReviewDate)}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -745,7 +746,7 @@ export function RiskManagement({ permissions, selectedProject, onProjectSelect }
                     </div>
                     <div>
                       <dt className="font-medium text-gray-500">Identified:</dt>
-                      <dd className="text-gray-900">{new Date(selectedRisk.identifiedDate).toLocaleDateString()}</dd>
+                      <dd className="text-gray-900">{formatDisplayDate(selectedRisk.identifiedDate)}</dd>
                     </div>
                   </dl>
                 </div>
@@ -813,11 +814,11 @@ export function RiskManagement({ permissions, selectedProject, onProjectSelect }
                         </div>
                         <div>
                           <dt className="font-medium text-gray-700">Last Check:</dt>
-                          <dd className="text-gray-600">{new Date(selectedRisk.monitoring.lastCheck).toLocaleDateString()}</dd>
+                          <dd className="text-gray-600">{formatDisplayDate(selectedRisk.monitoring.lastCheck)}</dd>
                         </div>
                         <div>
                           <dt className="font-medium text-gray-700">Next Check:</dt>
-                          <dd className="text-gray-600">{new Date(selectedRisk.monitoring.nextCheck).toLocaleDateString()}</dd>
+                          <dd className="text-gray-600">{formatDisplayDate(selectedRisk.monitoring.nextCheck)}</dd>
                         </div>
                       </dl>
                     </div>
@@ -834,7 +835,7 @@ export function RiskManagement({ permissions, selectedProject, onProjectSelect }
                       <div key={index} className="border-l-4 border-blue-500 pl-4">
                         <div className="flex items-center justify-between">
                           <h5 className="text-sm font-medium text-gray-900">{entry.action}</h5>
-                          <span className="text-sm text-gray-500">{new Date(entry.date).toLocaleDateString()}</span>
+                          <span className="text-sm text-gray-500">{formatDisplayDate(entry.date)}</span>
                         </div>
                         <p className="text-sm text-gray-600 mt-1">{entry.description}</p>
                         <p className="text-sm text-gray-500">By: {entry.user}</p>

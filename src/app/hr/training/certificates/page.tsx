@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState } from "react"
@@ -329,12 +330,12 @@ export default function CertificatesPage() {
                       </div>
                       <div className="flex items-center gap-2">
                         <CalendarIcon className="h-3 w-3" />
-                        <span>Issued: {new Date(certificate.issuedDate).toLocaleDateString()}</span>
+                        <span>Issued: {formatDisplayDate(certificate.issuedDate)}</span>
                       </div>
                       {certificate.expiryDate && (
                         <div className="flex items-center gap-2">
                           <CalendarIcon className="h-3 w-3" />
-                          <span>Expires: {new Date(certificate.expiryDate).toLocaleDateString()}</span>
+                          <span>Expires: {formatDisplayDate(certificate.expiryDate)}</span>
                         </div>
                       )}
                       <div className="flex items-center gap-2">
@@ -413,7 +414,7 @@ export default function CertificatesPage() {
                       </div>
                       <div>
                         <p className="font-medium">Issue Date:</p>
-                        <p>{new Date(selectedCertificate.issuedDate).toLocaleDateString()}</p>
+                        <p>{formatDisplayDate(selectedCertificate.issuedDate)}</p>
                       </div>
                       <div>
                         <p className="font-medium">Certificate #:</p>
@@ -449,7 +450,7 @@ export default function CertificatesPage() {
                     {selectedCertificate.expiryDate && (
                       <div>
                         <span className="text-gray-600">Expires:</span>
-                        <span className="ml-2 font-medium">{new Date(selectedCertificate.expiryDate).toLocaleDateString()}</span>
+                        <span className="ml-2 font-medium">{formatDisplayDate(selectedCertificate.expiryDate)}</span>
                       </div>
                     )}
                   </div>

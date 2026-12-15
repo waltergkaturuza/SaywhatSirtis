@@ -1,4 +1,5 @@
 "use client"
+import { formatDisplayDate } from '@/lib/display-date'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect } from "react"
@@ -205,7 +206,7 @@ export default function EnrollEmployeesPage() {
             <p><span className="font-medium">Available Spots:</span> {availableSpots}</p>
             <p><span className="font-medium">Duration:</span> {selectedProgramData.duration}</p>
             <p><span className="font-medium">Format:</span> {selectedProgramData.format}</p>
-            <p><span className="font-medium">Start Date:</span> {new Date(selectedProgramData.startDate).toLocaleDateString()}</p>
+            <p><span className="font-medium">Start Date:</span> {formatDisplayDate(selectedProgramData.startDate)}</p>
           </div>
         </div>
       )}
