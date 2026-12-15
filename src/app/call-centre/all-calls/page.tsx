@@ -57,6 +57,61 @@ interface CallRecord {
   comment?: string
 }
 
+interface RelatedRecord {
+  id: string
+  caseNumber?: string
+  callNumber?: string
+  kind?: string
+  status?: string
+  purpose?: string
+  person?: string
+  createdAt?: string
+}
+
+function toCallRecord(call: any): CallRecord {
+  const start = call.callStartTime || call.dateTime || call.createdAt
+  const end = call.callEndTime
+  const duration = call.duration || (start && end
+    ? `${Math.round((new Date(end).getTime() - new Date(start).getTime()) / 60000)} min`
+    : 'N/A')
+  return {
+    id: call.id,
+    callNumber: call.callNumber || call.id,
+    caseNumber: call.caseNumber || '',
+    callerName: call.callerName,
+    callerPhone: call.callerPhone,
+    callerProvince: call.callerProvince,
+    callerAge: call.callerAge,
+    callerGender: call.callerGender,
+    callerKeyPopulation: call.callerKeyPopulation,
+    callerAddress: call.callerAddress,
+    clientName: call.clientName,
+    clientAge: call.clientAge,
+    clientSex: call.clientSex,
+    clientAddress: call.clientAddress,
+    clientProvince: call.clientProvince,
+    communicationMode: call.communicationMode || call.modeOfCommunication || 'N/A',
+    howDidYouHearAboutUs: call.howDidYouHearAboutUs,
+    validity: call.validity || call.callValidity || 'N/A',
+    newOrRepeatCall: call.newOrRepeatCall,
+    language: call.language,
+    callDescription: call.callDescription,
+    purpose: call.purpose || '',
+    isCase: call.isCase,
+    perpetrator: call.perpetrator,
+    servicesRecommended: call.servicesRecommended,
+    officer: call.officer || call.officerName || call.assignedOfficer || 'N/A',
+    dateTime: start ? new Date(start).toISOString() : new Date().toISOString(),
+    duration,
+    status: call.status || '',
+    referredTo: call.referredTo || call.referral,
+    voucherIssued: call.voucherIssued || 'N/A',
+    voucherValue: call.voucherValue,
+    notes: call.notes,
+    comment: call.comment,
+  }
+}
+
 const statuses = {
   "Completed": { color: "text-green-600 bg-green-100", icon: CheckBadgeIcon },
   "In Progress": { color: "text-yellow-600 bg-yellow-100", icon: ClockIcon },
@@ -85,6 +140,8 @@ export default function AllCallsPage() {
   }, []);
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [selectedCall, setSelectedCall] = useState<CallRecord | null>(null);
+  const [relatedRecords, setRelatedRecords] = useState<RelatedRecord[]>([]);
+  const [relatedLoading, setRelatedLoading] = useState(false);
   const [showCallDetail, setShowCallDetail] = useState(false);
   const [showEditCall, setShowEditCall] = useState(false);
   const [editingCall, setEditingCall] = useState<CallRecord | null>(null);
@@ -157,6 +214,50 @@ export default function AllCallsPage() {
   useEffect(() => {
     fetchCalls(filters, debouncedSearchTerm);
   }, [filters, debouncedSearchTerm, fetchCalls]);
+
+  useEffect(() => {
+    if (!showCallDetail || !selectedCall?.id) {
+      setRelatedRecords([]);
+      return;
+    }
+
+    let cancelled = false;
+    const loadRelated = async () => {
+      setRelatedLoading(true);
+      try {
+        const response = await fetch(`/api/call-centre/cases/${selectedCall.id}`);
+        const data = await response.json();
+        if (!cancelled) {
+          setRelatedRecords(Array.isArray(data.case?.relatedRecords) ? data.case.relatedRecords : []);
+        }
+      } catch {
+        if (!cancelled) setRelatedRecords([]);
+      } finally {
+        if (!cancelled) setRelatedLoading(false);
+      }
+    };
+
+    loadRelated();
+    return () => {
+      cancelled = true;
+    };
+  }, [showCallDetail, selectedCall?.id]);
+
+  const openRelatedRecord = async (id: string) => {
+    const existing = calls.find((call) => call.id === id);
+    if (existing) {
+      setSelectedCall(existing);
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/call-centre/calls/${id}`);
+      const data = await response.json();
+      if (response.ok && data.call) setSelectedCall(toCallRecord(data.call));
+    } catch {
+      // Keep the open call on screen when the related record cannot be loaded.
+    }
+  };
 
   const fetchFilterOptions = async () => {
     try {
@@ -964,7 +1065,7 @@ export default function AllCallsPage() {
       {/* Call Detail Modal */}
       {showCallDetail && selectedCall && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-600/50 p-3" onClick={() => setShowCallDetail(false)}>
-          <div className="max-h-[calc(100vh-1.5rem)] w-11/12 max-w-4xl overflow-y-auto rounded-md border bg-white p-3 text-xs shadow-lg" onClick={(e) => e.stopPropagation()}>
+          <div className="max-h-[calc(100vh-1.5rem)] w-11/12 max-w-6xl overflow-y-auto rounded-md border bg-white p-3 text-xs shadow-lg" onClick={(e) => e.stopPropagation()}>
             <div className="mb-2 flex items-center justify-between">
               <h3 className="text-sm font-bold text-saywhat-dark">Call Details - {selectedCall.callNumber}</h3>
               <button
@@ -977,7 +1078,7 @@ export default function AllCallsPage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 lg:grid-cols-3">
               {/* Call Information */}
               <div className="rounded-md bg-saywhat-light-grey p-2">
                 <h4 className="mb-1 text-xs font-semibold text-saywhat-dark">Call Information</h4>
@@ -1056,6 +1157,37 @@ export default function AllCallsPage() {
                     <span className="ml-2 text-saywhat-dark">{selectedCall.callerGender}</span>
                   </div>
                 </div>
+              </div>
+
+              <div className="rounded-md border border-orange-200 bg-orange-50/50 p-2 lg:row-span-2">
+                <h4 className="mb-1 text-xs font-semibold text-saywhat-dark">Related calls and cases</h4>
+                {relatedLoading ? (
+                  <p className="text-gray-500">Loading related records...</p>
+                ) : relatedRecords.length > 0 ? (
+                  <ul className="max-h-64 space-y-1 overflow-y-auto">
+                    {relatedRecords.map((item) => (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          onClick={() => openRelatedRecord(item.id)}
+                          className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-orange-200 bg-white px-2 py-1.5 text-left hover:border-orange-400 hover:bg-orange-50"
+                        >
+                          <span className="min-w-0">
+                            <span className="block font-semibold text-orange-700 underline-offset-2 hover:underline">
+                              {item.kind || 'Call'} {item.caseNumber || item.callNumber || 'Open record'}
+                            </span>
+                            <span className="mt-0.5 block text-gray-600">
+                              {[item.person, item.purpose, item.status, item.createdAt ? new Date(item.createdAt).toLocaleDateString() : ''].filter(Boolean).join(' · ')}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-semibold text-orange-700">Open</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-gray-500">No other calls or cases for this caller or client.</p>
+                )}
               </div>
 
               {/* Client Details */}
