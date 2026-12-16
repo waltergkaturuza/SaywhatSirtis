@@ -551,6 +551,37 @@ export async function POST(request: Request) {
         targetUserId = reuseUserId
       }
 
+      // The live database still requires employees.userId. Hold a disabled
+      // account with no password so the employee can be saved and an
+      // administrator can issue the login later.
+      if (!targetUserId) {
+        const allowedRoles = new Set([
+          'SUPER_ADMIN', 'ADMIN', 'HR_MANAGER', 'PROJECT_MANAGER', 'CALL_CENTRE_AGENT',
+          'EMPLOYEE', 'USER', 'SUPERUSER', 'BASIC_USER_1', 'BASIC_USER_2',
+          'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR', 'SYSTEM_ADMINISTRATOR',
+        ])
+        const pendingRole = allowedRoles.has(String(userRole)) ? String(userRole) : 'BASIC_USER_1'
+        const pendingUser = await tx.users.create({
+          data: {
+            id: randomUUID(),
+            email: sanitizedData.email,
+            firstName: sanitizedData.firstName,
+            lastName: sanitizedData.lastName,
+            department: sanitizedData.department || 'Unassigned',
+            position: sanitizedData.position,
+            employeeId: sanitizedData.employeeId,
+            role: pendingRole as any,
+            roles: [pendingRole],
+            passwordHash: null,
+            isActive: false,
+            supervisorId: supervisorUserId ?? null,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          },
+        })
+        targetUserId = pendingUser.id
+      }
+
       // Create employee record
       const newEmployee = await tx.employees.create({
         data: {
