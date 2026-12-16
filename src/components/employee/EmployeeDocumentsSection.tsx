@@ -12,7 +12,7 @@ import {
   CloudArrowUpIcon,
   FolderIcon,
 } from "@heroicons/react/24/outline";
-import { resolveCategoryInfo, buildFolderPath } from "@/lib/documents/category-utils";
+import { resolveCategoryInfo, buildFolderPath, sanitizeFolderSegment, employeeDocumentKey } from "@/lib/documents/category-utils";
 
 interface Document {
   id: string;
@@ -23,15 +23,20 @@ interface Document {
   type: string;
   size: string;
   uploadDate: string;
+  employeeDocumentCategory?: string;
   customMetadata?: {
     securityClassification?: string;
     category?: string;
+    documentCategory?: string;
+    categoryDisplay?: string;
     documentType?: string;
   };
 }
 
 interface EmployeeDocumentsSectionProps {
   employeeId: string;
+  employeeRecordId?: string;
+  employeeName?: string;
   canUpload?: boolean;
 }
 
@@ -46,8 +51,21 @@ const DOCUMENT_CATEGORIES = [
   { value: "Other", label: "Other", color: "yellow" },
 ];
 
+const CATEGORY_LABELS: Record<string, string> = {
+  cv: "CV/Resume",
+  identification: "ID Copy",
+  qualifications: "Qualifications",
+  contracts: "Contracts",
+  medical: "Medical",
+  references: "References",
+  bank: "Bank Details",
+  other: "Other",
+};
+
 export default function EmployeeDocumentsSection({
   employeeId,
+  employeeRecordId,
+  employeeName,
   canUpload = true,
 }: EmployeeDocumentsSectionProps) {
   const [documents, setDocuments] = useState<Document[]>([]);
@@ -72,13 +90,13 @@ export default function EmployeeDocumentsSection({
       setLoading(true);
       setError(null);
 
-      const response = await fetch(`/api/documents?employeeId=${employeeId}`);
+      const response = await fetch(`/api/documents?employeeId=${encodeURIComponent(employeeId)}`);
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
 
       const data = await response.json();
-      setDocuments(data || []);
+      setDocuments(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Failed to fetch documents:", err);
       setError("Failed to load documents");
@@ -161,16 +179,30 @@ export default function EmployeeDocumentsSection({
       const departmentName = "Human Resource Management";
       const subunitName = "Employee Documents";
       const categoryInfo = resolveCategoryInfo(uploadForm.category);
-      const folderPath = buildFolderPath({
+      const documentCategory = employeeDocumentKey(uploadForm.category, categoryInfo.key, categoryInfo.display);
+      const employeeSegment = sanitizeFolderSegment(
+        [employeeName, employeeId].filter(Boolean).join(" ")
+      );
+      const baseFolderPath = buildFolderPath({
         department: departmentName,
         subunit: subunitName,
         categoryDisplay: categoryInfo.display,
       });
+      const folderPath = employeeSegment ? `${baseFolderPath}/${employeeSegment}` : baseFolderPath;
 
       formData.append("department", departmentName);
       formData.append("subunit", subunitName);
       formData.append("categoryEnum", categoryInfo.enumValue);
       formData.append("categoryDisplay", categoryInfo.display);
+      formData.append("isPersonalRepo", "false");
+      formData.append("status", "APPROVED");
+      formData.append("tags", JSON.stringify([
+        "employee-document",
+        `employee-${employeeId}`,
+        ...(employeeRecordId ? [`employee-${employeeRecordId}`] : []),
+        `category-${documentCategory}`,
+        "hr-document",
+      ]));
 
       // Add description if provided
       if (uploadForm.description.trim()) {
@@ -180,7 +212,11 @@ export default function EmployeeDocumentsSection({
       // Add custom metadata including employee ID
       const customMetadata = {
         relatedEmployeeId: employeeId,
+        employeeCode: employeeId,
+        employeeRecordId: employeeRecordId || null,
+        employeeName: employeeName || null,
         documentType: uploadForm.documentType || uploadForm.category,
+        documentCategory,
         category: uploadForm.category,
         categoryDisplay: categoryInfo.display,
         uploadedBy: "employee",
@@ -251,7 +287,16 @@ export default function EmployeeDocumentsSection({
 
   // Group documents by category
   const groupedDocuments = documents.reduce((acc, doc) => {
-    const category = doc.customMetadata?.category || doc.category || "Other";
+    const key = employeeDocumentKey(
+      doc.employeeDocumentCategory,
+      doc.customMetadata?.documentCategory,
+      doc.customMetadata?.category,
+      doc.customMetadata?.categoryDisplay,
+      doc.category,
+      doc.title,
+      doc.fileName
+    );
+    const category = CATEGORY_LABELS[key] || "Other";
     if (!acc[category]) {
       acc[category] = [];
     }

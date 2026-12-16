@@ -150,6 +150,48 @@ export const resolveCategoryInfo = (label?: string | null): DocumentCategoryInfo
   };
 };
 
+const EMPLOYEE_DOCUMENT_ALIASES: Record<string, string> = {
+  cv: 'cv',
+  cvs: 'cv',
+  resume: 'cv',
+  cv_resume: 'cv',
+  identification: 'identification',
+  id_copy: 'identification',
+  qualifications: 'qualifications',
+  qualification: 'qualifications',
+  education: 'qualifications',
+  contracts: 'contracts',
+  contract: 'contracts',
+  medical: 'medical',
+  references: 'references',
+  reference: 'references',
+  bank: 'bank',
+  bank_details: 'bank',
+  other: 'other',
+};
+
+const EMPLOYEE_DOCUMENT_KEYS: Array<{ key: string; pattern: RegExp }> = [
+  { key: 'cv', pattern: /\b(cv|cvs|resume|curriculum vitae)\b/i },
+  { key: 'identification', pattern: /\b(identification|id copy|passport|national id)\b/i },
+  { key: 'qualifications', pattern: /\b(qualification|qualifications|education|certificate|diploma|degree)\b/i },
+  { key: 'contracts', pattern: /\b(contract|contracts|agreement)\b/i },
+  { key: 'medical', pattern: /\b(medical|health)\b/i },
+  { key: 'references', pattern: /\b(reference|references|recommendation)\b/i },
+  { key: 'bank', pattern: /\b(bank details|bank documents|bank)\b/i },
+];
+
+/** Maps an employee-file label, stored category, or file name onto the HR document cards. Earlier values win. */
+export const employeeDocumentKey = (...parts: Array<string | null | undefined>) => {
+  for (const part of parts) {
+    if (!part || !part.trim()) continue;
+    const slug = slugifyCategoryKey(part);
+    if (EMPLOYEE_DOCUMENT_ALIASES[slug]) return EMPLOYEE_DOCUMENT_ALIASES[slug];
+    const match = EMPLOYEE_DOCUMENT_KEYS.find((entry) => entry.pattern.test(part));
+    if (match) return match.key;
+  }
+  return 'other';
+};
+
 export const sanitizeFolderSegment = (value: string | null | undefined) => {
   if (!value) return '';
   return value

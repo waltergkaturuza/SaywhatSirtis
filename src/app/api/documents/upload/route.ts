@@ -65,6 +65,17 @@ export async function POST(request: NextRequest) {
     // Additional metadata
     const customMetadata = formData.get('customMetadata') ? 
       JSON.parse(formData.get('customMetadata') as string) : {}
+    const descriptionField = ((formData.get('description') as string | null) || '').trim()
+    let submittedTags: string[] = []
+    const tagsRaw = formData.get('tags')
+    if (typeof tagsRaw === 'string' && tagsRaw.trim()) {
+      try {
+        const parsed = JSON.parse(tagsRaw)
+        submittedTags = Array.isArray(parsed) ? parsed.map((tag) => String(tag)) : []
+      } catch {
+        submittedTags = tagsRaw.split(',').map((tag) => tag.trim()).filter(Boolean)
+      }
+    }
 
     // Access level specific selections
     const selectedIndividuals = formData.get('selectedIndividuals') ? 
@@ -481,8 +492,8 @@ export async function POST(request: NextRequest) {
         path: storagePath, // Storage path (Supabase path or filesystem path)
         url: storageUrl, // Storage URL (Supabase signed/public URL or null for filesystem)
         category: mappedCategory as any,
-        description: extractedMetadata.title || extractedMetadata.subject || title,
-        tags: extractedKeywords.length > 0 ? extractedKeywords : [],
+        description: descriptionField || extractedMetadata.title || extractedMetadata.subject || title,
+        tags: Array.from(new Set([...submittedTags, ...extractedKeywords].filter(Boolean))),
         classification: mappedClassification as any,
         accessLevel: accessLevel || 'organization',
         isPublic: classification === 'PUBLIC',

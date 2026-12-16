@@ -60,7 +60,32 @@ export async function GET(request: NextRequest) {
     }
 
     if (employeeId) {
-      where.AND = [...(where.AND || []), { customMetadata: { path: ['relatedEmployeeId'], equals: employeeId } }]
+      const linkedEmployee = await prisma.employees.findFirst({
+        where: {
+          OR: [{ id: employeeId }, { employeeId }],
+        },
+        select: { id: true, employeeId: true },
+      }).catch(() => null)
+
+      const identityValues = Array.from(new Set(
+        [employeeId, linkedEmployee?.id, linkedEmployee?.employeeId].filter(
+          (value): value is string => Boolean(value)
+        )
+      ))
+
+      where.AND = [
+        ...(where.AND || []),
+        {
+          OR: identityValues.flatMap((value) => [
+            { customMetadata: { path: ['relatedEmployeeId'], equals: value } },
+            { customMetadata: { path: ['employeeRecordId'], equals: value } },
+            { customMetadata: { path: ['employeeCode'], equals: value } },
+            { tags: { has: `employee-${value}` } },
+            { folderPath: { contains: value, mode: 'insensitive' as const } },
+            { description: { contains: value, mode: 'insensitive' as const } },
+          ]),
+        },
+      ]
     }
 
     if (projectId) {
@@ -248,6 +273,8 @@ export async function GET(request: NextRequest) {
           projectId: doc.projectId || customMetadata.projectId || null,
           projectName:
             projectInfo?.name || customMetadata.projectName || null,
+          employeeDocumentCategory:
+            customMetadata.documentCategory || customMetadata.category || null,
           folderPath: doc.folderPath || (resolvedDepartment && resolvedCategory ? `${resolvedDepartment}/${resolvedCategory}` : null),
           customMetadata: doc.customMetadata,
           tags: doc.tags,

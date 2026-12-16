@@ -234,7 +234,7 @@ function normalizeJobDescription(raw: any, position = "", workLocation = "") {
 interface EmployeeFormProps {
   mode: 'create' | 'edit'
   employeeData?: any // For edit mode
-  onSubmit: (formData: EmployeeFormData) => Promise<void>
+  onSubmit: (formData: EmployeeFormData) => Promise<{ id?: string; employeeId?: string } | void | null>
   onCancel: () => void
   isLoading?: boolean
 }
@@ -688,9 +688,18 @@ export function EmployeeForm({ mode, employeeData, onSubmit, onCancel, isLoading
   }
 
   // Upload documents to repository
-  const uploadDocumentsToRepository = async (employeeId: string, employeeName: string) => {
+  const uploadDocumentsToRepository = async (
+    employeeName: string,
+    recordId?: string,
+    staffCode?: string
+  ) => {
     if (!formData.uploadedDocuments || formData.uploadedDocuments.length === 0) {
       return []
+    }
+
+    const linkId = staffCode || recordId
+    if (!linkId) {
+      throw new Error('Employee id is missing, so the documents cannot be filed.')
     }
 
     const uploadedDocumentIds: Array<{
@@ -705,20 +714,23 @@ export function EmployeeForm({ mode, employeeData, onSubmit, onCancel, isLoading
         if (!document.file) continue // Skip if no actual file
 
         const departmentName = 'Human Resource Management'
-        const subunitName = 'Employee Profiles'
+        const subunitName = 'Employee Documents'
         const categoryInfo = resolveCategoryInfo(document.category)
         const baseFolderPath = buildFolderPath({
           department: departmentName,
           subunit: subunitName,
           categoryDisplay: categoryInfo.display,
         })
-        const employeeSegment = sanitizeFolderSegment(`${employeeName} ${employeeId}`)
+        const employeeSegment = sanitizeFolderSegment(`${employeeName} ${staffCode || recordId || ''}`)
         const folderPath = employeeSegment ? `${baseFolderPath}/${employeeSegment}` : baseFolderPath
+        const identityTags = [staffCode, recordId]
+          .filter((value): value is string => Boolean(value))
+          .map((value) => `employee-${value}`)
 
         const uploadFormData = new FormData()
         uploadFormData.append('file', document.file)
-        uploadFormData.append('title', `${employeeName} - ${categoryInfo.display.toUpperCase()} - ${document.name}`)
-        uploadFormData.append('description', `Employee ${document.category} document for ${employeeName} (ID: ${employeeId})`)
+        uploadFormData.append('title', `${employeeName} - ${categoryInfo.display} - ${document.name}`)
+        uploadFormData.append('description', `Employee ${categoryInfo.display} document for ${employeeName} (ID: ${staffCode || recordId})`)
         
         // Document Repository required fields
         uploadFormData.append('category', categoryInfo.label)
@@ -728,7 +740,6 @@ export function EmployeeForm({ mode, employeeData, onSubmit, onCancel, isLoading
         uploadFormData.append('subunit', subunitName)
         uploadFormData.append('categoryEnum', categoryInfo.enumValue)
         uploadFormData.append('categoryDisplay', categoryInfo.display)
-        uploadFormData.append('uploadedBy', employeeName)
         uploadFormData.append('isPersonalRepo', 'false') // Main repository, not personal
         uploadFormData.append('status', 'APPROVED') // HR documents are pre-approved
         
@@ -741,17 +752,20 @@ export function EmployeeForm({ mode, employeeData, onSubmit, onCancel, isLoading
         // Tags for better organization
         uploadFormData.append('tags', JSON.stringify([
           'employee-document',
-          `employee-${employeeId}`,
+          ...identityTags,
           `category-${categoryInfo.key}`,
           'hr-document',
           employeeSegment.toLowerCase()
         ]))
 
-        // Custom metadata for tracking
+        // Custom metadata for tracking. Store both ids so HR and the employee profile find the same file.
         const customMetadata = {
-          relatedEmployeeId: employeeId,
+          relatedEmployeeId: staffCode || recordId,
+          employeeCode: staffCode || null,
+          employeeRecordId: recordId || null,
           employeeName: employeeName,
           documentCategory: document.category,
+          category: document.category,
           categoryDisplay: categoryInfo.display,
           uploadContext: 'employee-form'
         }
@@ -791,30 +805,35 @@ export function EmployeeForm({ mode, employeeData, onSubmit, onCancel, isLoading
     setIsSubmitting(true)
     
     try {
-      // Prepare the employee data
+      // Files stay in component state. They cannot travel in the employee JSON payload.
+      const { uploadedDocuments, ...employeeFields } = formData
       const employeeData = {
-        ...formData,
+        ...employeeFields,
         salary: formData.baseSalary, // Map baseSalary to salary
         emergencyContact: formData.emergencyContactName,
         emergencyPhone: formData.emergencyContactPhone,
         emergencyRelationship: formData.emergencyContactRelationship
       }
 
-      // Submit the employee data first
-      await onSubmit(employeeData)
+      // Submit the employee data first so the repository uses the saved ids.
+      const saved = await onSubmit(employeeData as EmployeeFormData)
+      const recordId = saved?.id
+      const staffCode = saved?.employeeId || formData.employeeId
       
-      // After successful employee creation/update, upload documents to repository
-      if (formData.uploadedDocuments && formData.uploadedDocuments.length > 0) {
+      if (uploadedDocuments && uploadedDocuments.length > 0) {
+        if (!saved || (!recordId && !staffCode)) {
+          alert('The employee was not saved, so the documents were not filed.')
+          return
+        }
+
         const employeeName = `${formData.firstName} ${formData.lastName}`.trim()
-        const employeeId = formData.employeeId || `EMP_${Date.now()}`
         
         try {
-          await uploadDocumentsToRepository(employeeId, employeeName)
+          await uploadDocumentsToRepository(employeeName, recordId, staffCode)
           console.log('Documents successfully uploaded to repository')
         } catch (docError) {
-          console.error('Warning: Employee created but some documents failed to upload:', docError)
-          // Don't fail the entire process if document upload fails
-          alert('Employee was created successfully, but some documents failed to upload. You can upload them later from the employee profile.')
+          console.error('Warning: Employee saved but some documents failed to upload:', docError)
+          alert('Employee was saved, but some documents failed to upload. You can upload them later from the employee profile.')
         }
       }
       

@@ -1094,7 +1094,12 @@ export default function EmployeeProfilePage() {
                       <h3 className="text-sm font-semibold text-gray-900">Employee Documents</h3>
                     </div>
                     {profile && profile.employeeId && (
-                      <EmployeeDocumentsSection employeeId={profile.employeeId} canUpload={true} />
+                      <EmployeeDocumentsSection
+                        employeeId={profile.employeeId}
+                        employeeRecordId={profile.id}
+                        employeeName={`${profile.firstName || ""} ${profile.lastName || ""}`.trim()}
+                        canUpload={true}
+                      />
                     )}
                   </div>
                 )}

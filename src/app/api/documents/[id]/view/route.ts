@@ -5,6 +5,7 @@ import path from 'path';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { randomUUID } from 'crypto';
+import { getSignedUrl } from '@/lib/storage/supabase-storage';
 
 export async function GET(
   request: NextRequest,
@@ -36,7 +37,8 @@ export async function GET(
         path: true,
         url: true,
         classification: true,
-        isPublic: true
+        isPublic: true,
+        customMetadata: true
       }
     });
 
@@ -111,7 +113,24 @@ export async function GET(
       }
     };
 
-    if (document.path) {
+    const customMetadata = document.customMetadata as { storageProvider?: string; storageBucket?: string } | null;
+    const storageProvider = customMetadata?.storageProvider || 'filesystem';
+    const storageBucket = customMetadata?.storageBucket || 'documents';
+
+    if (storageProvider === 'supabase' && document.path) {
+      try {
+        const signedUrlResult = await getSignedUrl(storageBucket, document.path, 3600);
+        if (signedUrlResult.success && signedUrlResult.url) {
+          const redirectResponse = NextResponse.redirect(signedUrlResult.url, 302);
+          redirectResponse.headers.set('Cache-Control', 'no-cache');
+          return redirectResponse;
+        }
+      } catch (supabaseError) {
+        console.error('Supabase Storage view error:', supabaseError);
+      }
+    }
+
+    if (document.path && storageProvider === 'filesystem') {
       const normalizedPath = document.path.startsWith('uploads')
         ? document.path
         : `uploads/${document.path.replace(/^\/+/, '')}`;

@@ -650,11 +650,6 @@ export default function AddEmployeePage() {
         })
       }
 
-      // Save employee documents to Document Repository first
-      if (formData.uploadedDocuments && formData.uploadedDocuments.length > 0) {
-        await saveEmployeeDocumentsToRepository()
-      }
-
       console.log("Submitting employee data:", formData)
       console.log("Supervisor status:", formData.isSupervisor)
       console.log("Reviewer status:", formData.isReviewer)
@@ -704,6 +699,17 @@ export default function AddEmployeePage() {
       
       if (response.ok) {
         console.log("Employee created successfully:", result)
+        if (formData.uploadedDocuments && formData.uploadedDocuments.length > 0) {
+          try {
+            await saveEmployeeDocumentsToRepository(
+              result?.data?.id,
+              result?.data?.employeeId || formData.employeeId
+            )
+          } catch (docError) {
+            console.error('Employee created but documents failed to upload:', docError)
+            alert('Employee was created, but some documents failed to upload. You can add them from the employee profile.')
+          }
+        }
         const linked = result?.data?.linkedExistingUserAccount
         alert(
           linked
@@ -730,11 +736,15 @@ export default function AddEmployeePage() {
     }
   }
 
-  const saveEmployeeDocumentsToRepository = async () => {
+  const saveEmployeeDocumentsToRepository = async (recordId?: string, staffCode?: string) => {
     try {
-      const employeeId = formData.employeeId || `EMP_${Date.now()}`
+      const employeeCode = staffCode || formData.employeeId
+      if (!recordId && !employeeCode) {
+        throw new Error('Employee id is missing, so the documents cannot be filed.')
+      }
       const departmentName = 'Human Resource Management'
-      const subunitName = 'Employee Particulars'
+      const subunitName = 'Employee Documents'
+      const employeeName = `${formData.firstName} ${formData.lastName}`.trim()
       
       for (const document of formData.uploadedDocuments) {
         const categoryInfo = resolveCategoryInfo(document.category)
@@ -743,8 +753,11 @@ export default function AddEmployeePage() {
           subunit: subunitName,
           categoryDisplay: categoryInfo.display,
         })
-        const employeeSegment = sanitizeFolderSegment(employeeId)
+        const employeeSegment = sanitizeFolderSegment(`${employeeName} ${employeeCode || recordId || ''}`)
         const folderPath = employeeSegment ? `${baseFolderPath}/${employeeSegment}` : baseFolderPath
+        const identityTags = [employeeCode, recordId]
+          .filter((value): value is string => Boolean(value))
+          .map((value) => `employee-${value}`)
         
         // Ensure the folder structure exists
         await fetch('/api/documents/folders/ensure', {
@@ -776,10 +789,26 @@ export default function AddEmployeePage() {
         uploadFormData.append('categoryEnum', categoryInfo.enumValue)
         uploadFormData.append('categoryDisplay', categoryInfo.display)
         uploadFormData.append('folderPath', folderPath)
-        uploadFormData.append('employeeId', employeeId)
+        uploadFormData.append('description', `Employee ${categoryInfo.display} document for ${employeeName} (ID: ${employeeCode || recordId})`)
         uploadFormData.append('documentType', document.category)
         uploadFormData.append('isPersonalRepo', 'false')
-        uploadFormData.append('status', 'active')
+        uploadFormData.append('status', 'APPROVED')
+        uploadFormData.append('tags', JSON.stringify([
+          'employee-document',
+          ...identityTags,
+          `category-${categoryInfo.key}`,
+          'hr-document',
+        ]))
+        uploadFormData.append('customMetadata', JSON.stringify({
+          relatedEmployeeId: employeeCode || recordId,
+          employeeCode: employeeCode || null,
+          employeeRecordId: recordId || null,
+          employeeName,
+          documentCategory: document.category,
+          category: document.category,
+          categoryDisplay: categoryInfo.display,
+          uploadContext: 'employee-create',
+        }))
         
         const uploadResponse = await fetch('/api/documents/upload', {
           method: 'POST',
@@ -787,10 +816,10 @@ export default function AddEmployeePage() {
         })
         
         if (!uploadResponse.ok) {
-          console.error(`Failed to upload document ${document.name}:`, await uploadResponse.text())
-        } else {
-          console.log(`✅ Successfully uploaded ${document.name} to ${folderPath}`)
+          const detail = await uploadResponse.text()
+          throw new Error(detail || `Failed to upload ${document.name}`)
         }
+        console.log(`✅ Successfully uploaded ${document.name} to ${folderPath}`)
       }
     } catch (error) {
       console.error('Error saving employee documents to repository:', error)

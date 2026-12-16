@@ -1,5 +1,6 @@
 "use client"
 import { formatDisplayDate } from '@/lib/display-date'
+import { employeeDocumentKey } from '@/lib/documents/category-utils'
 
 import { ModulePage } from "@/components/layout/enhanced-layout"
 import { useState, useEffect } from "react"
@@ -148,13 +149,13 @@ export default function EmployeesPage() {
     try {
       setDocumentsLoading(true)
       
-      const response = await fetch(`/api/documents?employeeId=${employeeId}`)
+      const response = await fetch(`/api/documents?employeeId=${encodeURIComponent(employeeId)}`)
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`)
       }
       
       const documents = await response.json()
-      setEmployeeDocuments(documents || [])
+      setEmployeeDocuments(Array.isArray(documents) ? documents : [])
     } catch (err) {
       console.error('Failed to fetch employee documents:', err)
       setEmployeeDocuments([])
@@ -741,14 +742,14 @@ export default function EmployeesPage() {
           showErrorNotification(
             preData.error || "Could not verify the work email. Try again."
           )
-          return
+          return null
         }
         if (!preData.available) {
           showErrorNotification(
             preData.message ||
               "This work email is already in use. Use a different email or update the existing record."
           )
-          return
+          return null
         }
       }
 
@@ -770,6 +771,10 @@ export default function EmployeesPage() {
           result?.message ||
             'Employee created. The administrator can now set the password and access level.'
         )
+        return {
+          id: result?.data?.id as string | undefined,
+          employeeId: result?.data?.employeeId as string | undefined,
+        }
       } else {
         // Handle different error types
         if (response.status === 401) {
@@ -777,17 +782,19 @@ export default function EmployeesPage() {
         } else {
           showErrorNotification(result.error || result.message || 'Failed to create employee')
         }
+        return null
       }
     } catch (error) {
       console.error("Error creating employee:", error)
       showErrorNotification('An error occurred while creating the employee. Please try again.')
+      return null
     } finally {
       setFormLoading(false)
     }
   }
 
   const handleUpdateEmployee = async (formData: any) => {
-    if (!selectedEmployee?.id) return
+    if (!selectedEmployee?.id) return null
 
     setFormLoading(true)
     try {
@@ -818,13 +825,19 @@ export default function EmployeesPage() {
         
         // Show success notification after everything is complete
         showSuccessNotification('Employee updated successfully!')
+        return {
+          id: result?.data?.id || selectedEmployee.id,
+          employeeId: result?.data?.employeeId || formData.employeeId,
+        }
       } else {
         console.error('Failed to update employee:', result.error)
         showErrorNotification('Failed to update employee: ' + (result.details || result.error || 'Unknown error'))
+        return null
       }
     } catch (error) {
       console.error('Error updating employee:', error)
       showErrorNotification('Error updating employee. Please try again.')
+      return null
     } finally {
       setFormLoading(false)
     }
@@ -1681,22 +1694,17 @@ export default function EmployeesPage() {
                             { category: 'bank', label: 'Bank Details', icon: '🏦', color: 'gray' },
                             { category: 'other', label: 'Other', icon: '📁', color: 'yellow' }
                           ].map(docType => {
-                            // Filter documents by category
                             const categoryDocs = employeeDocuments.filter((doc: any) => {
-                              // Map uploaded category to display category
-                              const categoryMap: { [key: string]: string } = {
-                                'cv': 'cv',
-                                'education': 'qualifications',
-                                'identification': 'identification',
-                                'contracts': 'contracts',
-                                'medical': 'medical',
-                                'references': 'references',
-                                'bank': 'bank',
-                                'other': 'other'
-                              }
-                              return categoryMap[doc.category?.toLowerCase()] === docType.category ||
-                                     doc.fileName?.toLowerCase().includes(docType.category) ||
-                                     doc.title?.toLowerCase().includes(docType.category)
+                              const key = employeeDocumentKey(
+                                doc.employeeDocumentCategory,
+                                doc.customMetadata?.documentCategory,
+                                doc.customMetadata?.category,
+                                doc.customMetadata?.categoryDisplay,
+                                doc.category,
+                                doc.title,
+                                doc.fileName
+                              )
+                              return key === docType.category
                             })
                             
                             const count = categoryDocs.length
@@ -1723,18 +1731,27 @@ export default function EmployeesPage() {
                                 {/* Show document list if there are documents */}
                                 {count > 0 && (
                                   <div className="mt-2 space-y-1">
-                                    {categoryDocs.slice(0, 3).map((doc: any, index: number) => (
-                                      <div 
-                                        key={index}
-                                        className="text-xs text-orange-600 hover:text-orange-800 cursor-pointer truncate"
-                                        onClick={(e) => {
-                                          e.stopPropagation()
-                                          // Open document in new tab
-                                          window.open(`/documents/view/${doc.id}`, '_blank')
-                                        }}
-                                        title={doc.title}
-                                      >
-                                        {doc.title}
+                                    {categoryDocs.slice(0, 3).map((doc: any) => (
+                                      <div key={doc.id} className="text-left" onClick={(e) => e.stopPropagation()}>
+                                        <div className="text-xs text-gray-800 truncate" title={doc.title || doc.fileName}>
+                                          {doc.title || doc.fileName}
+                                        </div>
+                                        <div className="flex justify-center gap-2">
+                                          <a
+                                            href={`/api/documents/${doc.id}/view`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-xs text-orange-600 hover:text-orange-800"
+                                          >
+                                            View
+                                          </a>
+                                          <a
+                                            href={`/api/documents/${doc.id}/download`}
+                                            className="text-xs text-orange-600 hover:text-orange-800"
+                                          >
+                                            Download
+                                          </a>
+                                        </div>
                                       </div>
                                     ))}
                                     {count > 3 && (
@@ -1756,26 +1773,25 @@ export default function EmployeesPage() {
                           <h4 className="text-md font-medium text-gray-900 mb-4">All Documents ({employeeDocuments.length})</h4>
                           <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
                             <div className="max-h-60 overflow-y-auto">
-                              {employeeDocuments.map((doc: any, index: number) => (
+                              {employeeDocuments.map((doc: any) => (
                                 <div 
-                                  key={index}
-                                  className="flex items-center justify-between p-3 border-b border-gray-100 hover:bg-gray-50 cursor-pointer"
-                                  onClick={() => window.open(`/documents/view/${doc.id}`, '_blank')}
+                                  key={doc.id}
+                                  className="flex items-center justify-between p-3 border-b border-gray-100 hover:bg-gray-50"
                                 >
-                                  <div className="flex items-center space-x-3">
+                                  <div className="flex items-center space-x-3 min-w-0">
                                     <div className="w-8 h-8 bg-orange-100 rounded flex items-center justify-center">
                                       <span className="text-xs font-medium text-orange-600">
                                         {doc.type || 'DOC'}
                                       </span>
                                     </div>
-                                    <div>
-                                      <div className="text-sm font-medium text-gray-900">{doc.title}</div>
+                                    <div className="min-w-0">
+                                      <div className="text-sm font-medium text-gray-900 truncate">{doc.title || doc.fileName}</div>
                                       <div className="text-xs text-gray-500">
-                                        {doc.uploadDate} • {doc.size} • {doc.uploadedBy}
+                                        {formatDisplayDate(doc.uploadDate)} • {doc.size} • {doc.uploadedBy}
                                       </div>
                                     </div>
                                   </div>
-                                  <div className="flex items-center space-x-2">
+                                  <div className="flex items-center space-x-2 shrink-0">
                                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                                       doc.classification === 'PUBLIC' ? 'bg-green-100 text-green-800' :
                                       doc.classification === 'INTERNAL' ? 'bg-orange-100 text-orange-800' :
@@ -1784,9 +1800,20 @@ export default function EmployeesPage() {
                                     }`}>
                                       {doc.classification}
                                     </span>
-                                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                                    </svg>
+                                    <a
+                                      href={`/api/documents/${doc.id}/view`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-xs font-medium text-orange-600 hover:text-orange-800"
+                                    >
+                                      View
+                                    </a>
+                                    <a
+                                      href={`/api/documents/${doc.id}/download`}
+                                      className="text-xs font-medium text-orange-600 hover:text-orange-800"
+                                    >
+                                      Download
+                                    </a>
                                   </div>
                                 </div>
                               ))}
