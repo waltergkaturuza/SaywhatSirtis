@@ -507,6 +507,7 @@ export async function POST(request: NextRequest) {
                   position: employee.position,
                   employeeId: employee.employeeId,
                   role: role as any,
+                  roles: [role],
                   passwordHash: hashedPassword,
                   isActive: true,
                   updatedAt: new Date(),
@@ -522,6 +523,7 @@ export async function POST(request: NextRequest) {
                   position: employee.position,
                   employeeId: employee.employeeId,
                   role: role as any,
+                  roles: [role],
                   passwordHash: hashedPassword,
                   isActive: true,
                   createdAt: new Date(),
@@ -590,7 +592,10 @@ export async function POST(request: NextRequest) {
           if (userData.firstName) updateData.firstName = userData.firstName
           if (userData.lastName) updateData.lastName = userData.lastName
           if (userData.email) updateData.email = userData.email
-          if (userData.role) updateData.role = userData.role
+          if (userData.role) {
+            updateData.role = userData.role
+            updateData.roles = [userData.role]
+          }
           if (userData.department) updateData.department = userData.department
           if (userData.position) updateData.position = userData.position
 

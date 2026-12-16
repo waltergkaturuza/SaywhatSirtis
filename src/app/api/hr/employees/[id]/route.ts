@@ -1,3 +1,4 @@
+import { hasHrModuleAccess } from '@/lib/hr-access'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -55,7 +56,7 @@ export async function GET(
       session.user?.permissions?.includes('hr.view') ||
       session.user?.permissions?.includes('hr.full_access')
 
-    if (!hasPermission) {
+    if (!hasPermission && !hasHrModuleAccess(session)) {
       console.log('Permission denied for user:', session.user?.email, 'Roles:', userRoles, 'Permissions:', session.user?.permissions)
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
     }
@@ -329,7 +330,7 @@ export async function PUT(
       session.user?.permissions?.includes('hr.edit') ||
       session.user?.permissions?.includes('hr.full_access')
 
-    if (!hasPermission) {
+    if (!hasPermission && !hasHrModuleAccess(session)) {
       console.log('❌ UPDATE Permission denied for user:', session.user?.email)
       console.log('   Roles:', userRoles)
       console.log('   Permissions:', session.user?.permissions)
@@ -763,7 +764,7 @@ export async function PATCH(
       session.user?.permissions?.includes('hr.edit') ||
       session.user?.permissions?.includes('hr.full_access')
 
-    if (!hasPermission) {
+    if (!hasPermission && !hasHrModuleAccess(session)) {
       console.log('❌ PATCH Permission denied for user:', session.user?.email)
       console.log('   Roles:', userRoles)
       console.log('   Permissions:', session.user?.permissions)

@@ -141,6 +141,14 @@ function getUserPermissions(role: string, department: string): string[] {
     'HR': [
       ...basePermissions,
       'hr_full',
+      'hr.full_access',
+      'hr.view',
+      'hr.read',
+      'hr.create',
+      'hr.edit',
+      'hr.analytics',
+      'hr.notifications',
+      'hr.view_all_performance',
       'view_other_profiles',
       'manage_performance',
       'recruitment',
@@ -460,7 +468,8 @@ export const authOptions: NextAuthOptions = {
                   ).catch(err => console.error('Failed to log login:', err))
 
                   // Map database user to auth format
-                  const userRoles = dbUser.roles && dbUser.roles.length ? dbUser.roles : [dbUser.role || 'BASIC_USER_1']
+                  const assignedRoles = [...(dbUser.roles || []), dbUser.role].filter((role): role is string => Boolean(role))
+                  const userRoles = assignedRoles.length ? Array.from(new Set(assignedRoles)) : ['BASIC_USER_1']
                   
                   authenticatedUser = {
                     id: dbUser.id,

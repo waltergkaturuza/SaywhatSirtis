@@ -1,3 +1,4 @@
+import { hasHrModuleAccess } from '@/lib/hr-access'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -23,7 +24,7 @@ export async function GET() {
       session.user?.permissions?.includes('hr.view') ||
       session.user?.permissions?.includes('hr.full_access')
 
-    if (!hasPermission) {
+    if (!hasPermission && !hasHrModuleAccess(session)) {
       console.log('Permission denied for user:', session.user?.email, 'Roles:', userRoles, 'Permissions:', session.user?.permissions)
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
     }

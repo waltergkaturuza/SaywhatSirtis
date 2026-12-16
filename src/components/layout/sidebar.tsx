@@ -35,7 +35,7 @@ const navigation = [
   { name: "Risk Management", href: "/risk-management", icon: ExclamationTriangleIcon, requiredPermissions: ["risk.view"] },
   { name: "Programs", href: "/programs", icon: DocumentTextIcon, requiredPermissions: ["programs.view"] },
   { name: "Call Centre", href: "/call-centre", icon: PhoneIcon, requiredPermissions: ["callcentre.access"] },
-  { name: "My HR", href: "/hr", icon: UserGroupIcon, requiredPermissions: ["hr.view"] },
+  { name: "My HR", href: "/hr", icon: UserGroupIcon, requiredPermissions: ["hr.view", "hr.full_access", "hr_full"] },
   { name: "Inventory Tracking", href: "/inventory", icon: ArchiveBoxIcon, requiredPermissions: ["inventory.view"] },
   { name: "Document Repository", href: "/documents", icon: FolderIcon, requiredPermissions: [] },
   { name: "Settings", href: "/settings", icon: CogIcon, requiredPermissions: [] },

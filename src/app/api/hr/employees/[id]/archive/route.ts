@@ -1,3 +1,4 @@
+import { hasHrModuleAccess } from '@/lib/hr-access'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -31,7 +32,7 @@ export async function PATCH(
       perms.includes('hr_full') ||
       perms.includes('hr.edit')
 
-    if (!hasPermission) {
+    if (!hasPermission && !hasHrModuleAccess(session)) {
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
     }
 

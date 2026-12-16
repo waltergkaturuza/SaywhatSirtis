@@ -1,3 +1,4 @@
+import { hasHrModuleAccess } from '@/lib/hr-access'
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -17,7 +18,7 @@ export async function GET() {
                          session.user?.roles?.includes('admin') ||
                          session.user?.roles?.includes('hr_manager')
 
-    if (!hasPermission) {
+    if (!hasPermission && !hasHrModuleAccess(session)) {
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
     }
 
@@ -101,7 +102,7 @@ export async function POST(request: NextRequest) {
                          session.user?.roles?.includes('admin') ||
                          session.user?.roles?.includes('hr_manager')
 
-    if (!hasPermission) {
+    if (!hasPermission && !hasHrModuleAccess(session)) {
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
     }
 
@@ -178,7 +179,7 @@ export async function PUT(request: NextRequest) {
                          session.user?.roles?.includes('admin') ||
                          session.user?.roles?.includes('hr_manager')
 
-    if (!hasPermission) {
+    if (!hasPermission && !hasHrModuleAccess(session)) {
       return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 })
     }
 

@@ -264,7 +264,7 @@ export const modulesConfig: ModuleConfig[] = [
     icon: UserGroupIcon,
     color: "orange",
     defaultPath: "/hr",
-    requiredPermissions: ["hr.view"],
+    requiredPermissions: ["hr.view", "hr.full_access", "hr_full"],
     navigation: [
       {
         id: "dashboard",
@@ -324,7 +324,7 @@ export const modulesConfig: ModuleConfig[] = [
             name: "Performance Analytics",
             href: "/hr/performance/analytics",
             icon: ChartBarIcon,
-            requiredPermissions: ["hr.analytics"]
+            requiredPermissions: ["hr.analytics", "hr.full_access", "hr_full"]
           }
         ]
       },
@@ -341,7 +341,7 @@ export const modulesConfig: ModuleConfig[] = [
         href: "/hr/notifications",
         icon: BellIcon,
         description: "HR notification management and routing",
-        requiredPermissions: ["hr.notifications"]
+        requiredPermissions: ["hr.notifications", "hr.full_access", "hr_full"]
       }
     ]
   },

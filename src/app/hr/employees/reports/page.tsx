@@ -2,6 +2,7 @@
 import { formatDisplayDate } from '@/lib/display-date'
 
 import { useState, useEffect, useMemo, useCallback } from "react"
+import { hasHrModuleAccess } from "@/lib/hr-access"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import {
@@ -122,16 +123,9 @@ export default function EmployeeReports() {
     }
 
     // Check HR permissions
-    if (session?.user) {
-      const hasPermission = session.user?.permissions?.includes('hr.view') ||
-                           session.user?.permissions?.includes('hr.full_access') ||
-                           session.user?.roles?.includes('admin') ||
-                           session.user?.roles?.includes('hr_manager')
-      
-      if (!hasPermission) {
-        router.push('/')
-        return
-      }
+    if (session?.user && !hasHrModuleAccess(session)) {
+      router.push('/')
+      return
     }
 
     fetchEmployees()

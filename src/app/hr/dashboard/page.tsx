@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { hasHrModuleAccess } from "@/lib/hr-access"
 import { useSession } from "next-auth/react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -79,17 +80,10 @@ export default function HRDashboard() {
     }
 
     // Check HR permissions
-    if (session?.user) {
-      const hasPermission = session.user?.permissions?.includes('hr.view') ||
-                           session.user?.permissions?.includes('hr.full_access') ||
-                           session.user?.roles?.includes('admin') ||
-                           session.user?.roles?.includes('hr_manager')
-      
-      if (!hasPermission) {
-        setError('You do not have permission to access the HR dashboard')
-        setLoading(false)
-        return
-      }
+    if (session?.user && !hasHrModuleAccess(session)) {
+      setError('You do not have permission to access the HR dashboard')
+      setLoading(false)
+      return
     }
   }, [session, status, router])
 

@@ -4,24 +4,11 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { executeQuery } from '@/lib/prisma'
 import { randomUUID } from 'crypto'
+import { hasHrModuleAccess } from '@/lib/hr-access'
 
-// Helper function to check HR permissions
 function hasHRPermission(session: any, requiredPermission?: string): boolean {
-  const userRoles = session.user?.roles || []
-  const baseRoles = [
-    'HR',
-    'SUPERUSER',
-    'SYSTEM_ADMINISTRATOR',
-    'admin',
-    'hr_manager',
-    'hr_staff'
-  ]
-  
-  const hasRole = baseRoles.some(role => userRoles.includes(role))
-  const hasFullAccess = session.user?.permissions?.includes('hr.full_access')
-  const hasSpecificPermission = requiredPermission ? session.user?.permissions?.includes(requiredPermission) : false
-  
-  return hasRole || hasFullAccess || hasSpecificPermission
+  if (hasHrModuleAccess(session)) return true
+  return Boolean(requiredPermission && session.user?.permissions?.includes(requiredPermission))
 }
 
 // GET /api/hr/department - Get all departments

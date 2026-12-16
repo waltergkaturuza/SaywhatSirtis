@@ -10,10 +10,10 @@ const PROTECTED_ROUTES: Record<string, string[]> = {
   '/admin/database': ['SUPER_ADMIN', 'SYSTEM_ADMINISTRATOR'],
   '/admin/settings': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR'],
   '/admin/audit': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR'],
-  '/hr/employees/manage': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER'],
-  '/hr/performance': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER'],
-  '/hr/training': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER'],
-  '/hr/analytics': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER'],
+  '/hr/employees/manage': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'HR'],
+  '/hr/performance': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'HR'],
+  '/hr/training': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'HR'],
+  '/hr/analytics': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'HR'],
   '/programs/new': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'PROJECT_MANAGER'],
   '/inventory': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'PROJECT_MANAGER'],
   '/call-centre/analytics': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'CALL_CENTRE_AGENT'],
@@ -23,8 +23,8 @@ const PROTECTED_ROUTES: Record<string, string[]> = {
 // API routes that require specific roles
 const PROTECTED_API_ROUTES: Record<string, string[]> = {
   '/api/admin': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR'],
-  '/api/hr/employees/manage': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER'],
-  '/api/hr/performance': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER'],
+  '/api/hr/employees/manage': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'HR'],
+  '/api/hr/performance': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'HR'],
   '/api/programs/projects': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'PROJECT_MANAGER'],
   '/api/inventory': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'PROJECT_MANAGER'],
   '/api/call-centre/analytics': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'CALL_CENTRE_AGENT']
@@ -36,6 +36,7 @@ const ROLE_HIERARCHY: Record<string, number> = {
   SYSTEM_ADMINISTRATOR: 7, // Same level as SUPER_ADMIN
   ADMIN: 6,
   HR_MANAGER: 5,
+  HR: 5,
   PROJECT_MANAGER: 4,
   CALL_CENTRE_AGENT: 3,
   EMPLOYEE: 2,
