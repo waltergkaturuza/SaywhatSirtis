@@ -10,7 +10,9 @@ import {
   CalendarIcon,
   UserIcon,
   GlobeAltIcon,
-  ShieldExclamationIcon
+  ShieldExclamationIcon,
+  ArrowDownTrayIcon,
+  XMarkIcon
 } from '@heroicons/react/24/outline'
 import LoadingSpinner from '@/components/ui/loading-spinner'
 
@@ -25,8 +27,53 @@ interface AuditLogEntry {
   details: string
   ipAddress: string
   userAgent: string
+  resourceId?: string | null
   severity: string
   outcome: 'success' | 'failure' | 'warning'
+}
+
+type RetentionChoice = '90' | '365' | 'all'
+
+function csvCell(value: string) {
+  return `"${String(value ?? '').replace(/"/g, '""')}"`
+}
+
+function logsToCsv(rows: AuditLogEntry[]) {
+  const headers = ['Timestamp', 'User', 'Email', 'Action', 'Resource', 'Resource ID', 'Outcome', 'IP Address', 'User Agent', 'Details']
+  const lines = [headers.join(',')]
+  for (const log of rows) {
+    lines.push([
+      formatDisplayDateTime(log.timestamp),
+      log.userName,
+      log.userEmail,
+      log.action,
+      log.resource,
+      log.resourceId || '',
+      log.outcome,
+      log.ipAddress,
+      log.userAgent,
+      log.details,
+    ].map(csvCell).join(','))
+  }
+  return lines.join('\r\n')
+}
+
+function downloadFile(filename: string, content: string, mime: string) {
+  const blob = new Blob([content], { type: mime })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+function prettyDetails(details: string) {
+  try {
+    return JSON.stringify(JSON.parse(details), null, 2)
+  } catch {
+    return details || 'No details recorded'
+  }
 }
 
 interface AuditLogProps {
@@ -40,12 +87,29 @@ export function AdminAuditLog({ className = '' }: AuditLogProps) {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedUser, setSelectedUser] = useState('')
   const [selectedAction, setSelectedAction] = useState('')
-  const [dateRange, setDateRange] = useState('7d')
+  const [dateRange, setDateRange] = useState('all')
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
+  const [retention, setRetention] = useState<RetentionChoice>('all')
+  const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null)
+  const [savingRetention, setSavingRetention] = useState(false)
 
   const fetchAuditLogs = async () => {
     try {
       setLoading(true)
-      const response = await fetch('/api/admin/audit')
+      setError(null)
+      const params = new URLSearchParams()
+      if (dateRange === 'custom') {
+        if (!dateFrom || !dateTo) {
+          setLoading(false)
+          return
+        }
+        params.set('from', dateFrom)
+        params.set('to', dateTo)
+      } else {
+        params.set('range', dateRange)
+      }
+      const response = await fetch(`/api/admin/audit?${params.toString()}`)
       
       if (!response.ok) {
         throw new Error('Failed to fetch audit logs')
@@ -53,6 +117,9 @@ export function AdminAuditLog({ className = '' }: AuditLogProps) {
       
       const data = await response.json()
       setLogs(data.logs || [])
+      if (data.retention === '90' || data.retention === '365' || data.retention === 'all') {
+        setRetention(data.retention)
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch audit logs')
     } finally {
@@ -62,7 +129,32 @@ export function AdminAuditLog({ className = '' }: AuditLogProps) {
 
   useEffect(() => {
     fetchAuditLogs()
-  }, [])
+  }, [dateRange, dateFrom, dateTo])
+
+  const handleRetentionChange = async (next: RetentionChoice) => {
+    setRetention(next)
+    setSavingRetention(true)
+    try {
+      const response = await fetch('/api/admin/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set_retention', retention: next }),
+      })
+      if (!response.ok) {
+        throw new Error('Failed to save how long logs are kept')
+      }
+      await fetchAuditLogs()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save how long logs are kept')
+    } finally {
+      setSavingRetention(false)
+    }
+  }
+
+  const downloadRows = (rows: AuditLogEntry[], filename: string) => {
+    if (rows.length === 0) return
+    downloadFile(filename, logsToCsv(rows), 'text/csv;charset=utf-8')
+  }
 
   const handleClearLogs = async () => {
     if (!confirm('Are you sure you want to clear all audit logs?')) return
@@ -128,15 +220,7 @@ export function AdminAuditLog({ className = '' }: AuditLogProps) {
     }
   }
 
-  if (loading) {
-    return (
-      <div className={`flex items-center justify-center h-64 ${className}`}>
-        <LoadingSpinner />
-      </div>
-    )
-  }
-
-  if (error) {
+  if (error && logs.length === 0 && !loading) {
     return (
       <div className={`bg-red-50 border border-red-200 rounded-lg p-4 ${className}`}>
         <div className="flex items-center">
@@ -162,13 +246,37 @@ export function AdminAuditLog({ className = '' }: AuditLogProps) {
             <p className="text-sm text-gray-600">Track all system activities and user actions</p>
           </div>
         </div>
-        <button
-          onClick={handleClearLogs}
-          className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 flex items-center space-x-2"
-        >
-          <TrashIcon className="h-5 w-5" />
-          <span>Clear Logs</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex items-center gap-2 text-sm text-gray-600">
+            Keep logs
+            <select
+              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              value={retention}
+              disabled={savingRetention}
+              onChange={(e) => handleRetentionChange(e.target.value as RetentionChoice)}
+              title="Entire period keeps every log. 90 days and 1 year remove older rows."
+            >
+              <option value="90">90 days</option>
+              <option value="365">1 year</option>
+              <option value="all">Entire period</option>
+            </select>
+          </label>
+          <button
+            onClick={() => downloadRows(filteredLogs, `audit-logs-${dateRange === 'custom' ? `${dateFrom}-to-${dateTo}` : dateRange}.csv`)}
+            disabled={filteredLogs.length === 0}
+            className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-50 flex items-center space-x-2"
+          >
+            <ArrowDownTrayIcon className="h-5 w-5" />
+            <span>Download this period</span>
+          </button>
+          <button
+            onClick={handleClearLogs}
+            className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 flex items-center space-x-2"
+          >
+            <TrashIcon className="h-5 w-5" />
+            <span>Clear Logs</span>
+          </button>
+        </div>
       </div>
 
       {/* Stats */}
@@ -269,20 +377,46 @@ export function AdminAuditLog({ className = '' }: AuditLogProps) {
             <option value="7d">Last 7 days</option>
             <option value="30d">Last 30 days</option>
             <option value="90d">Last 90 days</option>
+            <option value="1y">Last year</option>
+            <option value="all">Entire period</option>
+            <option value="custom">Custom dates</option>
           </select>
         </div>
+        {dateRange === 'custom' && (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <label className="text-sm text-gray-600">
+              From
+              <input
+                type="date"
+                value={dateFrom}
+                onChange={(e) => setDateFrom(e.target.value)}
+                className="ml-2 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </label>
+            <label className="text-sm text-gray-600">
+              To
+              <input
+                type="date"
+                value={dateTo}
+                onChange={(e) => setDateTo(e.target.value)}
+                className="ml-2 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </label>
+          </div>
+        )}
       </div>
 
       {/* Logs Table */}
       <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
           <table className="w-full table-fixed">
             <colgroup>
-              <col className="w-[16%]" />
-              <col className="w-[22%]" />
-              <col className="w-[16%]" />
-              <col className="w-[12%]" />
+              <col className="w-[14%]" />
               <col className="w-[18%]" />
+              <col className="w-[16%]" />
+              <col className="w-[10%]" />
+              <col className="w-[16%]" />
               <col className="w-[8%]" />
+              <col className="w-[10%]" />
               <col className="w-[8%]" />
             </colgroup>
             <thead className="bg-gray-50">
@@ -294,6 +428,7 @@ export function AdminAuditLog({ className = '' }: AuditLogProps) {
                 <th className="px-2 py-2 text-left text-xs font-medium text-gray-500">Details</th>
                 <th className="px-2 py-2 text-left text-xs font-medium text-gray-500">Outcome</th>
                 <th className="px-2 py-2 text-left text-xs font-medium text-gray-500">IP</th>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-500">View</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
@@ -301,7 +436,7 @@ export function AdminAuditLog({ className = '' }: AuditLogProps) {
                 const when = formatDisplayDateTime(log.timestamp)
                 const detailTitle = log.userAgent ? `${log.details}\n${log.userAgent}` : log.details
                 return (
-                <tr key={log.id} className="hover:bg-gray-50">
+                <tr key={log.id} className="hover:bg-gray-50 cursor-pointer" onClick={() => setSelectedLog(log)}>
                   <td className="max-w-0 px-2 py-2 overflow-hidden">
                     <div className="truncate text-sm text-gray-900" title={when}>{when}</div>
                   </td>
@@ -337,6 +472,19 @@ export function AdminAuditLog({ className = '' }: AuditLogProps) {
                   <td className="max-w-0 px-2 py-2 overflow-hidden">
                     <div className="truncate text-sm text-gray-900" title={log.ipAddress}>{log.ipAddress}</div>
                   </td>
+                  <td className="px-2 py-2">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        setSelectedLog(log)
+                      }}
+                      className="inline-flex items-center text-xs font-medium text-indigo-600 hover:text-indigo-800"
+                    >
+                      <EyeIcon className="h-4 w-4 mr-1" />
+                      View
+                    </button>
+                  </td>
                 </tr>
                 )
               })}
@@ -344,8 +492,83 @@ export function AdminAuditLog({ className = '' }: AuditLogProps) {
           </table>
       </div>
 
+      {loading && (
+        <div className="flex items-center justify-center py-8">
+          <LoadingSpinner />
+        </div>
+      )}
+
+      {selectedLog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSelectedLog(null)}>
+          <div
+            className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between border-b px-6 py-4">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900">{selectedLog.action}</h3>
+                <p className="text-sm text-gray-500">{formatDisplayDateTime(selectedLog.timestamp)}</p>
+              </div>
+              <button type="button" onClick={() => setSelectedLog(null)} className="text-gray-400 hover:text-gray-600">
+                <XMarkIcon className="h-6 w-6" />
+              </button>
+            </div>
+            <div className="px-6 py-4 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <p className="text-gray-500">User</p>
+                  <p className="font-medium text-gray-900">{selectedLog.userName}</p>
+                  <p className="text-gray-600">{selectedLog.userEmail}</p>
+                </div>
+                <div>
+                  <p className="text-gray-500">Outcome</p>
+                  <span className={`inline-flex mt-1 px-2 py-0.5 text-xs font-medium rounded-full ${getOutcomeColor(selectedLog.outcome)}`}>
+                    {selectedLog.outcome}
+                  </span>
+                </div>
+                <div>
+                  <p className="text-gray-500">Resource</p>
+                  <p className="font-medium text-gray-900">{selectedLog.resource}{selectedLog.resourceId ? ` · ${selectedLog.resourceId}` : ''}</p>
+                </div>
+                <div>
+                  <p className="text-gray-500">IP address</p>
+                  <p className="font-medium text-gray-900">{selectedLog.ipAddress}</p>
+                </div>
+                <div className="sm:col-span-2">
+                  <p className="text-gray-500">Browser</p>
+                  <p className="font-medium text-gray-900 break-words">{selectedLog.userAgent}</p>
+                </div>
+              </div>
+              <div>
+                <p className="text-sm text-gray-500 mb-2">Details</p>
+                <pre className="text-xs bg-gray-50 border border-gray-200 rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-words text-gray-800">
+                  {prettyDetails(selectedLog.details)}
+                </pre>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 border-t px-6 py-4">
+              <button
+                type="button"
+                onClick={() => downloadRows([selectedLog], `audit-log-${selectedLog.id}.csv`)}
+                className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700"
+              >
+                <ArrowDownTrayIcon className="h-4 w-4 mr-2" />
+                Download this row
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedLog(null)}
+                className="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Empty State */}
-      {filteredLogs.length === 0 && (
+      {!loading && filteredLogs.length === 0 && (
         <div className="text-center py-12">
           <DocumentTextIcon className="mx-auto h-12 w-12 text-gray-400" />
           <h3 className="mt-2 text-sm font-medium text-gray-900">No audit logs found</h3>

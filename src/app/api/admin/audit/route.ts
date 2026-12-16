@@ -5,7 +5,41 @@ import { prisma } from "@/lib/prisma"
 import { randomUUID } from "crypto"
 import { hasAdminAccess } from "@/lib/admin-auth"
 
-export async function GET() {
+const RETENTION_KEY = 'audit.retention_days'
+
+function harareStart(isoDate: string) {
+  return new Date(`${isoDate}T00:00:00.000+02:00`)
+}
+
+function harareEnd(isoDate: string) {
+  return new Date(`${isoDate}T23:59:59.999+02:00`)
+}
+
+function rangeStart(range: string) {
+  const days = range === '1y' ? 365 : range === '90d' ? 90 : range === '30d' ? 30 : range === '7d' ? 7 : range === '1d' ? 1 : null
+  if (!days) return null
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+}
+
+async function readRetention(): Promise<'90' | '365' | 'all'> {
+  const row = await prisma.system_config.findUnique({ where: { key: RETENTION_KEY } }).catch(() => null)
+  const raw = row?.value
+  const value = typeof raw === 'string' ? raw : typeof raw === 'number' ? String(raw) : ''
+  if (value === '90' || value === '90d') return '90'
+  if (value === '365' || value === '1y' || value === '365d') return '365'
+  return 'all'
+}
+
+async function applyRetention(retention: '90' | '365' | 'all') {
+  if (retention === 'all') return
+  const days = retention === '90' ? 90 : 365
+  const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+  await prisma.audit_logs.deleteMany({
+    where: { timestamp: { lt: cutoff } }
+  })
+}
+
+export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
 
@@ -21,8 +55,25 @@ export async function GET() {
       return NextResponse.json({ error: "Insufficient permissions" }, { status: 403 })
     }
 
-    // Fetch audit logs from database
+    const { searchParams } = new URL(request.url)
+    const range = searchParams.get('range') || '7d'
+    const from = searchParams.get('from')
+    const to = searchParams.get('to')
+    const retention = await readRetention()
+
+    const where: { timestamp?: { gte?: Date; lte?: Date } } = {}
+    if (from || to) {
+      where.timestamp = {}
+      if (from) where.timestamp.gte = harareStart(from)
+      if (to) where.timestamp.lte = harareEnd(to)
+    } else if (range !== 'all') {
+      const start = rangeStart(range)
+      if (start) where.timestamp = { gte: start }
+    }
+
+    // Fetch the selected period. Entire period is not cut off at 90 days or 100 rows.
     const auditLogs = await prisma.audit_logs.findMany({
+      where,
       include: {
         users: {
           select: {
@@ -34,8 +85,7 @@ export async function GET() {
       },
       orderBy: {
         timestamp: 'desc'
-      },
-      take: 100 // Limit to latest 100 logs
+      }
     })
 
     // Transform data to match frontend interface
@@ -49,6 +99,7 @@ export async function GET() {
       timestamp: log.timestamp.toISOString(),
       ipAddress: log.ipAddress || '127.0.0.1',
       userAgent: log.userAgent || 'Unknown',
+      resourceId: log.resourceId || null,
       details: typeof log.details === 'string' ? log.details : JSON.stringify(log.details || {}),
       severity: log.action?.includes('ERROR') || log.action?.includes('FAIL') ? 'error' : 
                 log.action?.includes('WARN') ? 'warning' : 'info',
@@ -58,7 +109,8 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       logs: transformedLogs,
-      total: auditLogs.length
+      total: auditLogs.length,
+      retention
     })
   } catch (error) {
     console.error("Error fetching audit logs:", error)
@@ -78,12 +130,48 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     
     // For audit log creation, we allow broader access (not just admins) since various parts of the system need to log
-    const { action, userId, details, resource, resourceId, ipAddress: clientIP } = body
+    const { action, userId, details, resource, resourceId, retention, ipAddress: clientIP } = body
     
     // Get client information
     const ipAddress = clientIP || request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || '127.0.0.1'
     const userAgent = request.headers.get('user-agent') || 'Unknown'
     
+    if (action === 'set_retention') {
+      if (!session) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+      }
+      if (!hasAdminAccess(session)) {
+        return NextResponse.json({ error: "Insufficient permissions" }, { status: 403 })
+      }
+
+      const nextRetention = retention === '90' || retention === '365' ? retention : 'all'
+      const value = nextRetention === 'all' ? 'all' : nextRetention
+      await prisma.system_config.upsert({
+        where: { key: RETENTION_KEY },
+        create: {
+          id: randomUUID(),
+          key: RETENTION_KEY,
+          value,
+          description: 'How long audit logs are kept: 90 days, 365 days, or all',
+          category: 'Audit',
+          updatedAt: new Date()
+        },
+        update: {
+          value,
+          updatedAt: new Date()
+        }
+      })
+      await applyRetention(nextRetention)
+
+      return NextResponse.json({
+        success: true,
+        retention: nextRetention,
+        message: nextRetention === 'all'
+          ? 'Audit logs are kept for the entire period'
+          : `Audit logs are kept for ${nextRetention === '90' ? '90 days' : '1 year'}`
+      })
+    }
+
     // Handle special admin actions that require admin privileges
     if (action === 'clear_logs') {
       if (!session) {
