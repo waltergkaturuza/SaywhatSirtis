@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { Dialog, Transition, Disclosure } from "@headlessui/react"
 import { XMarkIcon, ChevronRightIcon } from "@heroicons/react/24/outline"
 import Link from "next/link"
@@ -14,16 +14,19 @@ interface DynamicSidebarProps {
   moduleConfig: ModuleConfig | null
   navigation: NavigationItem[]
   currentPath: string
+  onCompactChange?: (compact: boolean) => void
 }
 
 function NavigationGroup({ 
   items, 
   currentPath, 
-  level = 0 
+  level = 0,
+  showLabels = true,
 }: { 
   items: NavigationItem[]
   currentPath: string
   level?: number
+  showLabels?: boolean
 }) {
   return (
     <>
@@ -34,8 +37,10 @@ function NavigationGroup({
               {({ open }) => (
                 <>
                   <Disclosure.Button
+                    title={item.name}
                     className={cn(
-                      "group flex w-full items-center justify-between rounded-md p-3 text-left text-sm font-medium transition-all duration-200 hover:shadow-sm",
+                      "group flex w-full items-center rounded-md p-3 text-left text-sm font-medium transition-all duration-200 hover:shadow-sm",
+                      showLabels ? "justify-between" : "justify-center",
                       level === 0 
                         ? currentPath.startsWith(item.href)
                           ? "bg-gradient-to-r from-saywhat-orange to-saywhat-red text-saywhat-white shadow-md border-l-4 border-saywhat-green"
@@ -43,24 +48,27 @@ function NavigationGroup({
                         : "ml-6 bg-gradient-to-r from-saywhat-green/5 to-saywhat-orange/5 text-saywhat-grey hover:from-saywhat-green/15 hover:to-saywhat-orange/10 hover:text-saywhat-green border-l-3 border-saywhat-green/20 hover:border-saywhat-green/50 shadow-sm"
                     )}
                   >
-                    <div className="flex items-center">
+                    <div className={cn("flex items-center", !showLabels && "justify-center")}>
                       <item.icon
                         className={cn(
-                          "mr-3 h-5 w-5 flex-shrink-0 transition-colors duration-200",
+                          "h-5 w-5 flex-shrink-0 transition-colors duration-200",
+                          showLabels && "mr-3",
                           currentPath.startsWith(item.href)
                             ? "text-saywhat-orange"
                             : "text-saywhat-grey group-hover:text-saywhat-orange"
                         )}
                         aria-hidden="true"
                       />
-                      <span className={cn(level > 0 && "ml-4")}>{item.name}</span>
+                      {showLabels && <span className={cn(level > 0 && "ml-4")}>{item.name}</span>}
                     </div>
-                    <ChevronRightIcon
-                      className={cn(
-                        "h-4 w-4 transform transition-all duration-300",
-                        open ? "rotate-90 text-saywhat-orange" : "text-saywhat-grey group-hover:text-saywhat-orange"
-                      )}
-                    />
+                    {showLabels && (
+                      <ChevronRightIcon
+                        className={cn(
+                          "h-4 w-4 transform transition-all duration-300",
+                          open ? "rotate-90 text-saywhat-orange" : "text-saywhat-grey group-hover:text-saywhat-orange"
+                        )}
+                      />
+                    )}
                   </Disclosure.Button>
                   <Disclosure.Panel className="mt-2 space-y-2 bg-gradient-to-r from-saywhat-green/5 to-saywhat-orange/5 border-l-4 border-saywhat-green/30 ml-2 pl-3 py-3 rounded-r-md shadow-inner">
                     <div className={cn(level === 0 && "ml-6")}>
@@ -68,6 +76,7 @@ function NavigationGroup({
                         items={item.children || []}
                         currentPath={currentPath}
                         level={level + 1}
+                        showLabels={showLabels}
                       />
                     </div>
                   </Disclosure.Panel>
@@ -77,9 +86,12 @@ function NavigationGroup({
           ) : (
             <Link
               href={item.href}
+              title={item.name}
               className={cn(
-                "group flex items-center rounded-md p-3 text-sm font-medium transition-all duration-200 hover:transform hover:translate-x-1 hover:shadow-sm",
-                level > 0 && "ml-6",
+                "group flex items-center rounded-md p-3 text-sm font-medium transition-all duration-200 hover:shadow-sm",
+                showLabels && "hover:transform hover:translate-x-1",
+                !showLabels && "justify-center",
+                level > 0 && showLabels && "ml-6",
                 currentPath === item.href
                   ? "bg-gradient-to-r from-saywhat-orange to-saywhat-red text-saywhat-white shadow-md border-l-4 border-saywhat-green"
                   : "bg-gradient-to-r from-saywhat-green/10 to-saywhat-orange/5 text-saywhat-black hover:from-saywhat-orange/20 hover:to-saywhat-red/10 hover:text-saywhat-orange border-l-4 border-saywhat-green/30 hover:border-saywhat-green shadow-sm hover:shadow-md font-semibold"
@@ -87,14 +99,15 @@ function NavigationGroup({
             >
               <item.icon
                 className={cn(
-                  "mr-3 h-5 w-5 flex-shrink-0 transition-colors duration-200",
+                  "h-5 w-5 flex-shrink-0 transition-colors duration-200",
+                  showLabels && "mr-3",
                   currentPath === item.href
                     ? "text-saywhat-white"
                     : "text-saywhat-grey group-hover:text-saywhat-orange"
                 )}
                 aria-hidden="true"
               />
-              <span>{item.name}</span>
+              {showLabels && <span>{item.name}</span>}
               {item.badge && (
                 <span className="ml-auto inline-block py-0.5 px-2 text-xs rounded-full bg-saywhat-green text-saywhat-white font-medium shadow-sm">
                   {item.badge}
@@ -113,45 +126,52 @@ function ModuleSection({
   navigation,
   currentPath,
   headerClassName,
+  showLabels,
+  onToggleLabels,
 }: {
   moduleConfig: ModuleConfig
   navigation: NavigationItem[]
   currentPath: string
   headerClassName: string
+  showLabels: boolean
+  onToggleLabels: () => void
 }) {
-  const [open, setOpen] = useState(moduleConfig.id !== "admin")
   const ModuleIcon = moduleConfig.icon
 
   return (
     <div className="flex flex-col">
       <button
         type="button"
-        onClick={() => setOpen((current) => !current)}
-        aria-expanded={open}
-        className={headerClassName}
+        onClick={onToggleLabels}
+        aria-expanded={showLabels}
+        title={showLabels ? "Hide labels" : "Show labels"}
+        className={cn(headerClassName, !showLabels && "flex-col justify-center px-2 py-3")}
       >
-        <div className="flex items-center min-w-0">
-          <div className="p-3 bg-gradient-to-r from-saywhat-orange to-saywhat-red rounded-lg mr-4 shadow-sm shrink-0">
+        <div className={cn("flex items-center min-w-0", !showLabels && "justify-center")}>
+          <div className={cn(
+            "bg-gradient-to-r from-saywhat-orange to-saywhat-red rounded-lg shadow-sm shrink-0",
+            showLabels ? "p-3 mr-4" : "p-2"
+          )}>
             <ModuleIcon className="h-6 w-6 text-saywhat-white" />
           </div>
-          <div className="min-w-0 text-left">
-            <h2 className="font-bold text-saywhat-black text-lg">{moduleConfig.name}</h2>
-            <p className="text-sm text-saywhat-grey font-medium">{moduleConfig.description}</p>
-          </div>
+          {showLabels && (
+            <div className="min-w-0 text-left">
+              <h2 className="font-bold text-saywhat-black text-lg">{moduleConfig.name}</h2>
+              <p className="text-sm text-saywhat-grey font-medium">{moduleConfig.description}</p>
+            </div>
+          )}
         </div>
         <ChevronRightIcon
           className={cn(
             "h-5 w-5 shrink-0 text-saywhat-grey transition-transform duration-200",
-            open && "rotate-90 text-saywhat-orange"
+            showLabels ? "rotate-90 text-saywhat-orange" : "mt-2"
           )}
         />
       </button>
 
-      {open && (
-        <nav className="mt-4 flex flex-1 flex-col space-y-2">
-          <NavigationGroup items={navigation} currentPath={currentPath} />
-        </nav>
-      )}
+      <nav className="mt-4 flex flex-1 flex-col space-y-2">
+        <NavigationGroup items={navigation} currentPath={currentPath} showLabels={showLabels} />
+      </nav>
     </div>
   )
 }
@@ -161,8 +181,25 @@ export default function DynamicSidebar({
   onClose,
   moduleConfig,
   navigation,
-  currentPath
+  currentPath,
+  onCompactChange,
 }: DynamicSidebarProps) {
+  const [showLabels, setShowLabels] = useState(moduleConfig?.id !== "admin")
+
+  useEffect(() => {
+    const labels = moduleConfig?.id !== "admin"
+    setShowLabels(labels)
+    onCompactChange?.(!labels)
+  }, [moduleConfig?.id])
+
+  const toggleLabels = () => {
+    setShowLabels((current) => {
+      const next = !current
+      onCompactChange?.(!next)
+      return next
+    })
+  }
+
   return (
     <>
       {/* Mobile sidebar */}
@@ -227,6 +264,8 @@ export default function DynamicSidebar({
                       moduleConfig={moduleConfig}
                       navigation={navigation}
                       currentPath={currentPath}
+                      showLabels
+                      onToggleLabels={toggleLabels}
                       headerClassName="mb-2 flex w-full items-center justify-between p-4 rounded-lg bg-gradient-to-r from-saywhat-orange/10 to-saywhat-red/10 border border-saywhat-orange/30"
                     />
                   )}
@@ -238,18 +277,29 @@ export default function DynamicSidebar({
       </Transition.Root>
 
       {/* Static sidebar for desktop */}
-      <div className="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
-        <div className="flex grow flex-col gap-y-5 overflow-y-auto border-r-4 border-saywhat-orange/30 bg-gradient-to-b from-saywhat-white to-saywhat-light-grey px-6 pb-4 shadow-lg">
+      <div className={cn(
+        "hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:flex-col transition-[width] duration-200",
+        showLabels ? "lg:w-72" : "lg:w-20"
+      )}>
+        <div className={cn(
+          "flex grow flex-col gap-y-5 overflow-y-auto border-r-4 border-saywhat-orange/30 bg-gradient-to-b from-saywhat-white to-saywhat-light-grey pb-4 shadow-lg",
+          showLabels ? "px-6" : "px-2"
+        )}>
           {/* Header */}
-          <div className="flex h-16 shrink-0 items-center border-b border-saywhat-grey/20 pb-4">
-            <Link href="/" className="flex items-center space-x-3 hover:transform hover:scale-105 transition-all duration-200">
+          <div className={cn(
+            "flex h-16 shrink-0 items-center border-b border-saywhat-grey/20 pb-4",
+            !showLabels && "justify-center"
+          )}>
+            <Link href="/" title="SIRTIS" className="flex items-center space-x-3 hover:transform hover:scale-105 transition-all duration-200">
               <div className="w-10 h-10 bg-gradient-to-r from-saywhat-orange to-saywhat-red rounded-lg flex items-center justify-center shadow-md">
                 <span className="text-saywhat-white font-bold text-lg">S</span>
               </div>
-              <div>
-                <h1 className="text-xl font-bold text-saywhat-black">SIRTIS</h1>
-                <span className="text-sm text-saywhat-grey font-medium">SAYWHAT</span>
-              </div>
+              {showLabels && (
+                <div>
+                  <h1 className="text-xl font-bold text-saywhat-black">SIRTIS</h1>
+                  <span className="text-sm text-saywhat-grey font-medium">SAYWHAT</span>
+                </div>
+              )}
             </Link>
           </div>
           
@@ -258,6 +308,8 @@ export default function DynamicSidebar({
               moduleConfig={moduleConfig}
               navigation={navigation}
               currentPath={currentPath}
+              showLabels={showLabels}
+              onToggleLabels={toggleLabels}
               headerClassName="flex w-full items-center justify-between p-4 rounded-xl bg-gradient-to-r from-saywhat-orange/10 via-saywhat-green/10 to-saywhat-red/10 border-2 border-saywhat-orange/20 shadow-sm hover:shadow-md transition-all duration-300"
             />
           )}

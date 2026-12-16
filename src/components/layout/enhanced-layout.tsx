@@ -25,10 +25,11 @@ interface EnhancedLayoutProps {
 }
 
 export function EnhancedLayout({ children }: EnhancedLayoutProps) {
+  const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [compactSidebar, setCompactSidebar] = useState(() => pathname.startsWith("/admin"))
   const [currentModule, setCurrentModule] = useState<string | null>(null)
   const { data: session } = useSession()
-  const pathname = usePathname()
 
   // Determine current module based on pathname
   useEffect(() => {
@@ -50,10 +51,11 @@ export function EnhancedLayout({ children }: EnhancedLayoutProps) {
         moduleConfig={moduleConfig || null}
         navigation={moduleNavigation}
         currentPath={pathname}
+        onCompactChange={setCompactSidebar}
       />
       
       {/* Main content */}
-      <div className="lg:pl-72">
+      <div className={compactSidebar ? "lg:pl-20" : "lg:pl-72"}>
         {/* Header */}
         <Header
           onMenuClick={() => setSidebarOpen(true)}
