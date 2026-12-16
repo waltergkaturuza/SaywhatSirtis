@@ -108,6 +108,54 @@ function NavigationGroup({
   )
 }
 
+function ModuleSection({
+  moduleConfig,
+  navigation,
+  currentPath,
+  headerClassName,
+}: {
+  moduleConfig: ModuleConfig
+  navigation: NavigationItem[]
+  currentPath: string
+  headerClassName: string
+}) {
+  const [open, setOpen] = useState(moduleConfig.id !== "admin")
+  const ModuleIcon = moduleConfig.icon
+
+  return (
+    <div className="flex flex-col">
+      <button
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        className={headerClassName}
+      >
+        <div className="flex items-center min-w-0">
+          <div className="p-3 bg-gradient-to-r from-saywhat-orange to-saywhat-red rounded-lg mr-4 shadow-sm shrink-0">
+            <ModuleIcon className="h-6 w-6 text-saywhat-white" />
+          </div>
+          <div className="min-w-0 text-left">
+            <h2 className="font-bold text-saywhat-black text-lg">{moduleConfig.name}</h2>
+            <p className="text-sm text-saywhat-grey font-medium">{moduleConfig.description}</p>
+          </div>
+        </div>
+        <ChevronRightIcon
+          className={cn(
+            "h-5 w-5 shrink-0 text-saywhat-grey transition-transform duration-200",
+            open && "rotate-90 text-saywhat-orange"
+          )}
+        />
+      </button>
+
+      {open && (
+        <nav className="mt-4 flex flex-1 flex-col space-y-2">
+          <NavigationGroup items={navigation} currentPath={currentPath} />
+        </nav>
+      )}
+    </div>
+  )
+}
+
 export default function DynamicSidebar({
   isOpen,
   onClose,
@@ -175,27 +223,12 @@ export default function DynamicSidebar({
                   </div>
                   
                   {moduleConfig && (
-                    <div className="flex flex-col">
-                      {/* Module Header */}
-                      <div className="mb-4 p-4 rounded-lg bg-gradient-to-r from-saywhat-orange/10 to-saywhat-red/10 border border-saywhat-orange/30">
-                        <div className="flex items-center">
-                          <div className="p-2 bg-saywhat-orange/20 rounded-md mr-3">
-                            <moduleConfig.icon 
-                              className="h-6 w-6 text-saywhat-orange"
-                            />
-                          </div>
-                          <div>
-                            <h2 className="font-semibold text-saywhat-black">{moduleConfig.name}</h2>
-                            <p className="text-sm text-saywhat-grey">{moduleConfig.description}</p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Navigation */}
-                      <nav className="flex flex-1 flex-col space-y-2">
-                        <NavigationGroup items={navigation} currentPath={currentPath} />
-                      </nav>
-                    </div>
+                    <ModuleSection
+                      moduleConfig={moduleConfig}
+                      navigation={navigation}
+                      currentPath={currentPath}
+                      headerClassName="mb-2 flex w-full items-center justify-between p-4 rounded-lg bg-gradient-to-r from-saywhat-orange/10 to-saywhat-red/10 border border-saywhat-orange/30"
+                    />
                   )}
                 </div>
               </Dialog.Panel>
@@ -221,27 +254,12 @@ export default function DynamicSidebar({
           </div>
           
           {moduleConfig && (
-            <div className="flex flex-col">
-              {/* Module Header */}
-              <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-saywhat-orange/10 via-saywhat-green/10 to-saywhat-red/10 border-2 border-saywhat-orange/20 shadow-sm hover:shadow-md transition-all duration-300">
-                <div className="flex items-center">
-                  <div className="p-3 bg-gradient-to-r from-saywhat-orange to-saywhat-red rounded-lg mr-4 shadow-sm">
-                    <moduleConfig.icon 
-                      className="h-6 w-6 text-saywhat-white"
-                    />
-                  </div>
-                  <div>
-                    <h2 className="font-bold text-saywhat-black text-lg">{moduleConfig.name}</h2>
-                    <p className="text-sm text-saywhat-grey font-medium">{moduleConfig.description}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Navigation */}
-              <nav className="flex flex-1 flex-col space-y-2">
-                <NavigationGroup items={navigation} currentPath={currentPath} />
-              </nav>
-            </div>
+            <ModuleSection
+              moduleConfig={moduleConfig}
+              navigation={navigation}
+              currentPath={currentPath}
+              headerClassName="flex w-full items-center justify-between p-4 rounded-xl bg-gradient-to-r from-saywhat-orange/10 via-saywhat-green/10 to-saywhat-red/10 border-2 border-saywhat-orange/20 shadow-sm hover:shadow-md transition-all duration-300"
+            />
           )}
         </div>
       </div>
