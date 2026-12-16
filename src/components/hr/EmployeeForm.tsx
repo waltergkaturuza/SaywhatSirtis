@@ -234,7 +234,7 @@ function normalizeJobDescription(raw: any, position = "", workLocation = "") {
 interface EmployeeFormProps {
   mode: 'create' | 'edit'
   employeeData?: any // For edit mode
-  onSubmit: (formData: EmployeeFormData) => Promise<{ id?: string; employeeId?: string } | void | null>
+  onSubmit: (formData: Omit<EmployeeFormData, 'uploadedDocuments'>) => Promise<{ id?: string; employeeId?: string } | void | null>
   onCancel: () => void
   isLoading?: boolean
 }
@@ -816,7 +816,7 @@ export function EmployeeForm({ mode, employeeData, onSubmit, onCancel, isLoading
       }
 
       // Submit the employee data first so the repository uses the saved ids.
-      const saved = await onSubmit(employeeData as EmployeeFormData)
+      const saved = await onSubmit(employeeData)
       const recordId = saved?.id
       const staffCode = saved?.employeeId || formData.employeeId
       
