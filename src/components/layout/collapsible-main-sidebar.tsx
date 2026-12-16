@@ -29,11 +29,11 @@ interface CollapsibleMainSidebarProps {
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: HomeIcon, requiredPermissions: [] },
   { name: "My HR", href: "/hr", icon: UserGroupIcon, requiredPermissions: ["hr.view", "hr.full_access", "hr_full"] },
-  { name: "Programs", href: "/programs", icon: DocumentTextIcon, requiredPermissions: [] },
-  { name: "Call Centre", href: "/call-centre", icon: PhoneIcon, requiredPermissions: [] },
-  { name: "Inventory", href: "/inventory", icon: ArchiveBoxIcon, requiredPermissions: [] },
-  { name: "Risk Management", href: "/risk-management", icon: ExclamationTriangleIcon, requiredPermissions: [] },
-  { name: "Documents", href: "/documents", icon: FolderIcon, requiredPermissions: [] },
+  { name: "Programs", href: "/programs", icon: DocumentTextIcon, requiredPermissions: ["programs.view", "programs.full_access", "programs_view", "programs_edit", "programs_full"] },
+  { name: "Call Centre", href: "/call-centre", icon: PhoneIcon, requiredPermissions: ["callcentre.access", "callcentre.view", "call_center_view", "call_center_full"] },
+  { name: "Inventory", href: "/inventory", icon: ArchiveBoxIcon, requiredPermissions: ["inventory.view", "inventory.full_access", "inventory_view", "inventory_edit"] },
+  { name: "Risk Management", href: "/risk-management", icon: ExclamationTriangleIcon, requiredPermissions: ["risk.view", "risk.edit", "risks_edit", "risks.edit"] },
+  { name: "Documents", href: "/documents", icon: FolderIcon, requiredPermissions: ["documents.view", "documents.full_access", "documents_view"] },
   { name: "Admin", href: "/admin", icon: Cog6ToothIcon, requiredPermissions: ["admin.access"] },
 ]
 
@@ -58,6 +58,14 @@ export default function CollapsibleMainSidebar({
   const pathname = usePathname()
 
   const userPermissions = session?.user?.permissions || []
+  const userRoles = (session?.user?.roles || []).map((role: string) => role.toUpperCase())
+  const roleAccess: Record<string, string[]> = {
+    Programs: ['BASIC_USER_2', 'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR'],
+    'Call Centre': ['BASIC_USER_1', 'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR'],
+    Inventory: ['BASIC_USER_2', 'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR'],
+    'Risk Management': ['BASIC_USER_1', 'BASIC_USER_2', 'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR'],
+    Documents: ['BASIC_USER_1', 'BASIC_USER_2', 'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR'],
+  }
 
   const handleToggle = () => {
     const newState = !isCollapsed
@@ -66,8 +74,9 @@ export default function CollapsibleMainSidebar({
   }
 
   // Filter navigation items based on user permissions
-  const filteredNavigation = navigation.filter(item => 
-    hasPermission(userPermissions, item.requiredPermissions)
+  const filteredNavigation = navigation.filter(item =>
+    hasPermission(userPermissions, item.requiredPermissions) ||
+    (roleAccess[item.name] || []).some(role => userRoles.includes(role))
   )
 
   return (

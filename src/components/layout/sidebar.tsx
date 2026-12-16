@@ -32,12 +32,12 @@ interface SidebarProps {
 // Navigation items based on SIRTIS requirements
 const navigation = [
   { name: "Home Dashboard", href: "/", icon: HomeIcon, requiredPermissions: [] },
-  { name: "Risk Management", href: "/risk-management", icon: ExclamationTriangleIcon, requiredPermissions: ["risk.view"] },
-  { name: "Programs", href: "/programs", icon: DocumentTextIcon, requiredPermissions: ["programs.view"] },
-  { name: "Call Centre", href: "/call-centre", icon: PhoneIcon, requiredPermissions: ["callcentre.access"] },
+  { name: "Risk Management", href: "/risk-management", icon: ExclamationTriangleIcon, requiredPermissions: ["risk.view", "risk.edit", "risks_edit", "risks.edit"] },
+  { name: "Programs", href: "/programs", icon: DocumentTextIcon, requiredPermissions: ["programs.view", "programs.full_access", "programs_view", "programs_edit", "programs_full"] },
+  { name: "Call Centre", href: "/call-centre", icon: PhoneIcon, requiredPermissions: ["callcentre.access", "callcentre.view", "call_center_view", "call_center_full"] },
   { name: "My HR", href: "/hr", icon: UserGroupIcon, requiredPermissions: ["hr.view", "hr.full_access", "hr_full"] },
-  { name: "Inventory Tracking", href: "/inventory", icon: ArchiveBoxIcon, requiredPermissions: ["inventory.view"] },
-  { name: "Document Repository", href: "/documents", icon: FolderIcon, requiredPermissions: [] },
+  { name: "Inventory Tracking", href: "/inventory", icon: ArchiveBoxIcon, requiredPermissions: ["inventory.view", "inventory.full_access", "inventory_view", "inventory_edit"] },
+  { name: "Document Repository", href: "/documents", icon: FolderIcon, requiredPermissions: ["documents.view", "documents.full_access", "documents_view"] },
   { name: "Settings", href: "/settings", icon: CogIcon, requiredPermissions: [] },
   { name: "System Admin", href: "/admin", icon: Cog6ToothIcon, requiredPermissions: ["admin.access"] },
   { name: "About SIRTIS", href: "/about", icon: InformationCircleIcon, requiredPermissions: [] },

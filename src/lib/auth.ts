@@ -60,7 +60,8 @@ function getUserPermissions(role: string, department: string): string[] {
       'callcentre.create',
       // Documents
       'documents_view',
-      'documents.view'
+      'documents.view',
+      'risk.view'
     ],
     'BASIC_USER_2': [
       ...basePermissions,
@@ -80,7 +81,8 @@ function getUserPermissions(role: string, department: string): string[] {
       'inventory.view',
       // Documents
       'documents.view',
-      'documents_view'
+      'documents_view',
+      'risk.view'
     ],
     'ADVANCE_USER_1': [
       ...basePermissions,
@@ -92,6 +94,10 @@ function getUserPermissions(role: string, department: string): string[] {
       'callcentre.officer',
       'callcentre.cases',
       'callcentre.data_entry',
+      'programs.view',
+      'programs.create',
+      'programs.edit',
+      'inventory.view',
       // Document Repository permissions
       'documents.view',
       'documents.create',

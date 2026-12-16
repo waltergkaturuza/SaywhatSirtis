@@ -14,9 +14,9 @@ const PROTECTED_ROUTES: Record<string, string[]> = {
   '/hr/performance': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'HR'],
   '/hr/training': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'HR'],
   '/hr/analytics': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'HR'],
-  '/programs/new': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'PROJECT_MANAGER'],
-  '/inventory': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'PROJECT_MANAGER'],
-  '/call-centre/analytics': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'CALL_CENTRE_AGENT'],
+  '/programs/new': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'SUPERUSER', 'PROJECT_MANAGER', 'ADVANCE_USER_1', 'ADVANCE_USER_2'],
+  '/inventory': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'SUPERUSER', 'PROJECT_MANAGER', 'BASIC_USER_2', 'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR'],
+  '/call-centre/analytics': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'SUPERUSER', 'CALL_CENTRE_AGENT', 'BASIC_USER_1', 'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR'],
   '/settings': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'PROJECT_MANAGER']
 }
 
@@ -25,14 +25,15 @@ const PROTECTED_API_ROUTES: Record<string, string[]> = {
   '/api/admin': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR'],
   '/api/hr/employees/manage': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'HR'],
   '/api/hr/performance': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'HR_MANAGER', 'HR'],
-  '/api/programs/projects': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'PROJECT_MANAGER'],
-  '/api/inventory': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'PROJECT_MANAGER'],
-  '/api/call-centre/analytics': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'CALL_CENTRE_AGENT']
+  '/api/programs/projects': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'SUPERUSER', 'PROJECT_MANAGER', 'BASIC_USER_2', 'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR'],
+  '/api/inventory': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'SUPERUSER', 'PROJECT_MANAGER', 'BASIC_USER_2', 'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR'],
+  '/api/call-centre/analytics': ['SUPER_ADMIN', 'ADMIN', 'SYSTEM_ADMINISTRATOR', 'SUPERUSER', 'CALL_CENTRE_AGENT', 'BASIC_USER_1', 'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR']
 }
 
 // Role hierarchy for access control
 const ROLE_HIERARCHY: Record<string, number> = {
   SUPER_ADMIN: 7,
+  SUPERUSER: 7,
   SYSTEM_ADMINISTRATOR: 7, // Same level as SUPER_ADMIN
   ADMIN: 6,
   HR_MANAGER: 5,
@@ -87,9 +88,11 @@ export async function middleware(request: NextRequest) {
   const normalizedRoles = userRoles.map(r => r.toUpperCase())
   
   // Check if user has admin role for admin access
-  const isAdmin = normalizedRoles.includes('ADMIN') || 
+  const isAdmin = normalizedRoles.includes('ADMIN') ||
+                  normalizedRoles.includes('SUPERUSER') ||
                   normalizedRoles.includes('SYSTEM_ADMINISTRATOR') ||
-                  primaryRole === 'SUPER_ADMIN' || 
+                  primaryRole === 'SUPER_ADMIN' ||
+                  primaryRole === 'SUPERUSER' ||
                   primaryRole === 'ADMIN' ||
                   primaryRole === 'SYSTEM_ADMINISTRATOR'
 
@@ -97,11 +100,11 @@ export async function middleware(request: NextRequest) {
   for (const [route, requiredRoles] of Object.entries(PROTECTED_API_ROUTES)) {
     if (pathname.startsWith(route)) {
       const hasAccess = requiredRoles.some(role => {
-        const requiredHierarchy = ROLE_HIERARCHY[role] || 0
         const roleUpper = role.toUpperCase()
-        return userHierarchy >= requiredHierarchy || 
-               normalizedRoles.includes(roleUpper) ||
-               (isAdmin && ['ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMINISTRATOR'].includes(role))
+        const requiredHierarchy = ROLE_HIERARCHY[roleUpper]
+        return normalizedRoles.includes(roleUpper) ||
+               (requiredHierarchy !== undefined && userHierarchy >= requiredHierarchy) ||
+               (isAdmin && ['ADMIN', 'SUPER_ADMIN', 'SUPERUSER', 'SYSTEM_ADMINISTRATOR'].includes(roleUpper))
       })
 
       if (!hasAccess) {
@@ -118,11 +121,11 @@ export async function middleware(request: NextRequest) {
   for (const [route, requiredRoles] of Object.entries(PROTECTED_ROUTES)) {
     if (pathname === route || pathname.startsWith(route + '/')) {
       const hasAccess = requiredRoles.some(role => {
-        const requiredHierarchy = ROLE_HIERARCHY[role] || 0
         const roleUpper = role.toUpperCase()
-        return userHierarchy >= requiredHierarchy || 
-               normalizedRoles.includes(roleUpper) ||
-               (isAdmin && ['ADMIN', 'SUPER_ADMIN', 'SYSTEM_ADMINISTRATOR'].includes(role))
+        const requiredHierarchy = ROLE_HIERARCHY[roleUpper]
+        return normalizedRoles.includes(roleUpper) ||
+               (requiredHierarchy !== undefined && userHierarchy >= requiredHierarchy) ||
+               (isAdmin && ['ADMIN', 'SUPER_ADMIN', 'SUPERUSER', 'SYSTEM_ADMINISTRATOR'].includes(roleUpper))
       })
 
       if (!hasAccess) {

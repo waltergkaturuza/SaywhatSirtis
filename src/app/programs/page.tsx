@@ -117,7 +117,12 @@ function EnhancedProgramsContent() {
         return
       }
 
-      const hasBasicAccess = userPermissions.includes('programs.view') || 
+      const normalizedRoles = userRoles.map((role: string) => role.toUpperCase())
+      const hasBasicAccess = userPermissions.includes('programs.view') ||
+                           userPermissions.includes('programs_view') ||
+                           userPermissions.includes('programs_edit') ||
+                           userPermissions.includes('programs_full') ||
+                           normalizedRoles.some((role: string) => ['BASIC_USER_2', 'ADVANCE_USER_1', 'ADVANCE_USER_2', 'HR', 'PROJECT_MANAGER'].includes(role)) ||
                            userRoles.includes('PROJECT_MANAGER') ||
                            userRoles.includes('ADMIN') ||
                            userRoles.includes('SUPER_ADMIN') ||
